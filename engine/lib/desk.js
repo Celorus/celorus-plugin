@@ -229,7 +229,7 @@ const renameIt = ({ name, denied }) =>
 // lstat, never followed to look. A link to a file or to nothing is refused in the linked-root
 // words, for the readers and the writers alike; a live link to a folder that holds no readable
 // index.md is refused to a writer (`writes`) in the linked-root words, and named to a reader.
-function deskAt(folder, named, writes) {
+function deskAt(folder, named, writes, skipEmptyFolder = false) {
   if (holdsCelorus(folder) === false) {
     const misnamed = misnamedCelorus(folder);
     if (misnamed !== null) throw notADesk(misnamedFault(misnamed), named, renameIt(misnamed));
@@ -255,6 +255,9 @@ function deskAt(folder, named, writes) {
     throw notADesk(`celorus is ${odd === null ? "a file" : odd}, not a folder`, named);
   }
   const fault = indexFault(path.join(folder, "celorus"));
+  // On Windows Codex an unnamed, empty project folder is not an installed desk.
+  // Continue toward the parent: it may hold the desk this chat belongs to.
+  if (skipEmptyFolder && fault === NO_INDEX && fs.readdirSync(path.join(folder, "celorus")).length === 0) return undefined;
   if (fault !== null) throw notADesk(fault, named);
   return folder;
 }
@@ -343,7 +346,7 @@ function noDeskNamed(named) {
 // and refuses a writer's walk that no PWD vouches for from anywhere but the desk folder itself:
 // from inside the desk's celorus/ in its own words (INSIDE_CELORUS), from elsewhere in the rule A
 // words (INSIDE_RECORD).
-function findDesk({ start = process.cwd(), env = process.env, writes = false } = {}) {
+function findDesk({ start = process.cwd(), env = process.env, writes = false, skipEmptyFolder = false } = {}) {
   const named = envDesk(env, start);
   if (named !== undefined) {
     const folder = path.resolve(start === null ? "/" : start, named);
@@ -358,7 +361,7 @@ function findDesk({ start = process.cwd(), env = process.env, writes = false } =
   for (;;) {
     const parent = path.dirname(folder);
     if (parent === folder) return null; // the filesystem root is not walked, as in the hook
-    const found = deskAt(folder, undefined, writes);
+    const found = deskAt(folder, undefined, writes, skipEmptyFolder);
     if (found !== undefined) {
       if (writes && shell === null) {
         if (isInside(path.resolve(start), path.join(found, "celorus"))) throw new Refusal(INSIDE_CELORUS);

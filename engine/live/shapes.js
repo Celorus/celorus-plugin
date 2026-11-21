@@ -95,59 +95,12 @@ const ASIDE_LINE =
 // A call its names put in both roles is refused, its connection tools aside. What is not held: on a connector neither of
 // whose names holds a word of a role, a tool whose own name holds none and is on neither list,
 // such as a data tool Gmail or Google Calendar adds later, until it is read and added here.
-const ROLES = [
-  {
-    role: "mail",
-    words: /(?:^|_)(?:gmail|g_mail|google_mail)(?:_|$)/u,
-    tools: [
-      "apply_sensitive_message_label",
-      "apply_sensitive_thread_label",
-      "create_draft",
-      "create_label",
-      "delete_draft",
-      "delete_label",
-      "forward",
-      "get_draft",
-      "get_message",
-      "get_thread",
-      "label_message",
-      "label_thread",
-      "list_drafts",
-      "list_labels",
-      "mark_message_spam",
-      "mark_thread_spam",
-      "reply",
-      "search_threads",
-      "send_message",
-      "trash_message",
-      "trash_thread",
-      "unlabel_message",
-      "unlabel_thread",
-      "unmark_message_spam",
-      "unmark_thread_spam",
-      "untrash_message",
-      "untrash_thread",
-      "update_draft",
-      "update_label",
-      "update_message_labels",
-    ],
-  },
-  {
-    role: "calendar",
-    words: /(?:^|_)(?:google_calendar|gcal)(?:_|$)/u,
-    tools: [
-      "create_event",
-      "delete_event",
-      "get_event",
-      "list_calendars",
-      "list_events",
-      "respond_to_event",
-      "search_events",
-      "suggest_time",
-      "update_event",
-    ],
-  },
-];
+// The lists live in connector-roles.json so the Codex host's Windows matcher is built from the
+// same words and tools (scripts/codex_hook_matcher.py).
+const ROLES = require("./connector-roles.json").map((entry) => ({
+  ...entry,
+  words: new RegExp("(?:^|_)(?:" + entry.words.join("|") + ")(?:_|$)", "u"),
+}));
 
 // A plain address, ASCII only, so a look-alike letter is never read as a letter: ADDRESS, from
 // live/own.js, the one test the guard and the own-address record share.
@@ -204,11 +157,12 @@ function only(args, allowed) {
 // The desk the call is made from, found as the desk tools find it (CELORUS_DESK, or the call's
 // working folder): { root }, the desk's folder; { root: null } when none is named and none is
 // found; or { refused }, the desk tools' own words for a desk that was named, or met on the way,
-// and cannot be read as one.
-function deskOf(payload, env, cwd) {
+// and cannot be read as one. `skipEmptyFolder` is the Windows Codex worker's walk: an empty
+// celorus/ is passed by, as the launcher's own check passes it when Node is missing.
+function deskOf(payload, env, cwd, skipEmptyFolder = false) {
   const start = typeof payload.cwd === "string" && payload.cwd !== "" ? payload.cwd : cwd;
   try {
-    const found = findDesk({ start, env });
+    const found = findDesk({ start, env, skipEmptyFolder });
     return { root: found === undefined ? null : found };
   } catch (err) {
     if (err instanceof Refusal) return { refused: err.message.replace(/\.$/u, "") };
@@ -512,8 +466,17 @@ function acceptedHolds(root, now) {
 }
 
 // Null lets the call through; ASIDE lets it through and says the guard stood aside; a sentence is
-// why it is refused.
-function decide(payload, env = process.env, cwd = process.cwd(), now = Date.now(), codex = false) {
+// why it is refused. `skipEmptyFolder` and `pauseMailReads` are set only by the Windows Codex
+// worker (the argument guard's hook in hooks/): the second refuses the desk's Gmail reads there.
+function decide(
+  payload,
+  env = process.env,
+  cwd = process.cwd(),
+  now = Date.now(),
+  codex = false,
+  skipEmptyFolder = false,
+  pauseMailReads = false,
+) {
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return "the call could not be read";
   const name = payload.tool_name;
   if (typeof name !== "string") return "the call could not be read";
@@ -522,7 +485,7 @@ function decide(payload, env = process.env, cwd = process.cwd(), now = Date.now(
   const args = payload.tool_input;
   if (args === null || typeof args !== "object" || Array.isArray(args)) return "the call's input could not be read";
   if (held.roles.every((role) => CONNECTION[role].includes(held.tool))) return null;
-  const desk = deskOf(payload, env, cwd);
+  const desk = deskOf(payload, env, cwd, skipEmptyFolder);
   if (desk.refused !== undefined) return desk.refused;
   if (desk.root === null) return ASIDE;
   if (held.roles.length > 1) {
@@ -537,6 +500,9 @@ function decide(payload, env = process.env, cwd = process.cwd(), now = Date.now(
   const method = openAIMail ? name.replace(/^mcp__codex_apps__gmail__/u, "mcp__codex_apps__gmail_") : held.tool;
   if (!Object.hasOwn(methods, method)) {
     return `${held.tool} is not a ${role} tool the desk skills call; they call ${Object.keys(methods).join(", ")}`;
+  }
+  if (pauseMailReads && role === "mail" && (openAIMail || method === "search_threads" || method === "get_thread")) {
+    return "Celorus cannot check Gmail reads in this desk on Windows Codex yet";
   }
   let addresses = null;
   const known = () => {
@@ -555,10 +521,13 @@ function refusalLine(reason) {
 // The whole decision over the text the harness sent: { code, message, said }. `message` is the
 // refusal's line, for stderr; `said` is a line for a call that goes through, which the hook hands
 // to the harness as the call's added context. Any fault is a refusal.
-function run(text, { env = process.env, decider = decide, now = Date.now(), codex = false } = {}) {
+function run(
+  text,
+  { env = process.env, decider = decide, now = Date.now(), codex = false, skipEmptyFolder = false, pauseMailReads = false } = {},
+) {
   let reason;
   try {
-    reason = decider(JSON.parse(text), env, process.cwd(), now, codex);
+    reason = decider(JSON.parse(text), env, process.cwd(), now, codex, skipEmptyFolder, pauseMailReads);
   } catch {
     reason = "the call could not be read, or the guard could not decide it";
   }

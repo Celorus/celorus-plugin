@@ -44,7 +44,15 @@ const FAULT = "the guard could not decide this call";
 
 // A supervised Codex worker must report an actual decision before its launcher
 // can release the call. A runtime wrapper exiting successfully is insufficient.
+const WINDOWS = process.argv[2] === "--codex" && process.argv[3] === "--windows-worker";
 const REPORT = process.argv[2] === "--codex" && process.argv[3] === "--report";
+
+// THE SWITCH for Gmail reads in a desk under Codex on Windows. True: the worker refuses them
+// (search_threads, get_thread and Codex's own Gmail search and thread read) and checks drafts and
+// calendar calls as on Mac and Linux. False: reads are checked as on Mac and Linux too. Flipping
+// it also means changing the Windows session line (scripts/codex_hook_matcher.py), the public
+// README and the tests that pin both (tests/test_codex_hook_matcher.py).
+const WINDOWS_PAUSES_GMAIL_READS = true;
 function report(line, code) {
   process.stdout.write(line + "\n", () => process.exit(code));
 }
@@ -71,7 +79,11 @@ function main() {
   process.stdin.on("data", (chunk) => chunks.push(chunk));
   process.stdin.on("error", () => refuse("the call could not be read"));
   process.stdin.on("end", () => {
-    const { code, message, said } = run(Buffer.concat(chunks).toString("utf8"), { codex });
+    const { code, message, said } = run(Buffer.concat(chunks).toString("utf8"), {
+      codex,
+      skipEmptyFolder: WINDOWS,
+      pauseMailReads: WINDOWS && WINDOWS_PAUSES_GMAIL_READS,
+    });
     clearTimeout(timer);
     if (codex && performance.now() >= deadline) return refuse(`${FAULT} in time`);
     if (REPORT) {
@@ -80,11 +92,14 @@ function main() {
       const context = { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said } };
       return report("CONTEXT " + JSON.stringify(context), 0);
     }
-    if (message) process.stderr.write(`${message}\n`);
-    if (!said) process.exit(code);
+    // A normal exit from a runtime wrapper is not a decision. Only the actual
+    // Windows worker gives these private statuses, after the shared guard ran.
+    const status = WINDOWS ? (code === 0 ? 42 : 43) : code;
+    if (message) return process.stderr.write(`${message}\n`, () => process.exit(status));
+    if (!said) process.exit(status);
     // the line is written whole before the hook ends
     const line = JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said } });
-    process.stdout.write(`${line}\n`, () => process.exit(code));
+    process.stdout.write(`${line}\n`, () => process.exit(status));
   });
 }
 

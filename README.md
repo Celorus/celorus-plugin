@@ -62,8 +62,10 @@ In the Codex CLI, open `/hooks` to review them. Until you approve them, Codex ca
 search mail outside your desk and run calendar calls without checking them. Start a new chat in
 your desk folder and say "Milan, open my day".
 
-The desk is not supported in Codex on Windows yet. You can still sign in and read
-company records there.
+On Windows, Codex pauses Gmail reads when this chat uses a Celorus desk. It checks
+drafts and calendar calls in the desk, as it does on a Mac. You can still open your desk,
+sign in, read company records and use Drive. Gmail works as usual in a chat outside the
+desk. A folder named by `CELORUS_DESK` counts as a desk.
 
 ### Cowork
 
