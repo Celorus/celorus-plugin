@@ -1,0 +1,72 @@
+#!/bin/sh
+# Read one completed decision from the worker. It never inherits the host's
+# output pipe. Keep the group leader unreaped until cleanup so its ID stays
+# ours even when a Node version-manager shim exits before the real runtime.
+bounded_guard() {
+    if [ -x /usr/bin/perl ]; then
+        /usr/bin/perl -MPOSIX=:sys_wait_h -MIO::Select -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -e '
+            pipe(my $read, my $write) or exit 1;
+            my $pid = fork();
+            exit 1 unless defined $pid;
+            if (!$pid) {
+                close $read;
+                POSIX::setpgid(0, 0) == 0 or POSIX::_exit(1);
+                open(STDOUT, ">&", $write) && open(STDERR, ">", "/dev/null") or POSIX::_exit(1);
+                close $write;
+                exec { $ARGV[0] } @ARGV;
+                POSIX::_exit(1);
+            }
+            close $write;
+            POSIX::setpgid($pid, $pid);
+            my $until = clock_gettime(CLOCK_MONOTONIC) + 3;
+            my $ready = IO::Select->new($read);
+            my $record = "";
+            while (length($record) <= 65536 && index($record, "\n") < 0) {
+                my $left = $until - clock_gettime(CLOCK_MONOTONIC);
+                last if $left <= 0 || !$ready->can_read($left);
+                my $n = sysread($read, my $chunk, 4096);
+                last unless defined($n) && $n > 0;
+                $record .= $chunk;
+            }
+            kill 9, -$pid;
+            kill 9, $pid;
+            waitpid($pid, WNOHANG);
+            exit 1 unless length($record) <= 65536 && $record =~ /\A[^\r\n]+\n\z/;
+            print $record;
+        ' "$@"
+    elif [ -x /usr/bin/timeout ]; then
+        case "$(/usr/bin/timeout --version 2>/dev/null)" in
+            *'GNU coreutils'*)
+                # Publish a complete line within the byte limit. GNU timeout
+                # owns the group, so cleanup also stops remaining shim children.
+                /usr/bin/timeout -s KILL 3 /bin/sh -c '
+                    "$@" 2>/dev/null | /usr/bin/head -c 65536 | (
+                        IFS= read -r decision && printf "%s\n" "$decision"
+                    )
+                    kill -KILL 0
+                ' sh "$@" 2>/dev/null
+                # A deadline or fault supplies no decision.
+                return 0
+                ;;
+        esac
+        return 1
+    else
+        return 1
+    fi
+}
+
+runtime=$(command -v node)
+case "$runtime" in
+    /*) ;;
+    *) printf '%s\n' 'The desk could not approve this connector call.' >&2; exit 2 ;;
+esac
+
+if record=$(bounded_guard "$runtime" "$PLUGIN_ROOT/hooks/argument-guard.js" --codex --report); then
+    case "$record" in
+        ALLOW) exit 0 ;;
+        'CONTEXT {'*'}') printf '%s\n' "${record#CONTEXT }"; exit 0 ;;
+        'DENY '*[![:space:]]*) printf '%s\n' "${record#DENY }" >&2; exit 2 ;;
+    esac
+fi
+printf '%s\n' 'The desk could not approve this connector call.' >&2
+exit 2

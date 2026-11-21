@@ -423,6 +423,35 @@ const CALENDAR = {
   },
 };
 
+// Only the two named OpenAI reads get these argument shapes. The search still
+// goes through the desk's address, mailbox and firm-domain checks above.
+const CODEX_MAIL = {
+  mcp__codex_apps__gmail_search_emails(args, known) {
+    const { query, label_ids, max_results, next_page_token, ...extra } = args;
+    if (Object.keys(extra).length || (label_ids != null && !(Array.isArray(label_ids) && label_ids.length === 0))) {
+      return "a mail search takes an address query and pagination only";
+    }
+    if (max_results != null && !(Number.isSafeInteger(max_results) && max_results > 0)) {
+      return "a mail search takes a positive maximum result count";
+    }
+    if (next_page_token != null && typeof next_page_token !== "string") return "the page token must be text";
+    return MAIL.search_threads({ query, pageSize: max_results, pageToken: next_page_token }, known);
+  },
+  mcp__codex_apps__gmail_batch_read_email_threads(args) {
+    const { message_ids, thread_ids, max_messages, ...extra } = args;
+    if (Object.keys(extra).length) return "a thread read takes only message or thread ids and a maximum message count";
+    if (max_messages != null && !(Number.isSafeInteger(max_messages) && max_messages > 0)) {
+      return "a thread read takes a positive maximum message count";
+    }
+    const lists = [message_ids, thread_ids].filter((ids) => ids != null);
+    if (!lists.every((ids) => Array.isArray(ids) && ids.every((id) => typeof id === "string" && id.trim() !== "")) ||
+        !lists.some((ids) => ids.length > 0)) {
+      return "a thread read needs a non-empty list of message or thread ids";
+    }
+    return null;
+  },
+};
+
 const CHECKS = { mail: MAIL, calendar: CALENDAR };
 
 // A name as ROLES reads it, in two readings, each with every run of other characters than a letter
@@ -484,7 +513,7 @@ function acceptedHolds(root, now) {
 
 // Null lets the call through; ASIDE lets it through and says the guard stood aside; a sentence is
 // why it is refused.
-function decide(payload, env = process.env, cwd = process.cwd(), now = Date.now()) {
+function decide(payload, env = process.env, cwd = process.cwd(), now = Date.now(), codex = false) {
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return "the call could not be read";
   const name = payload.tool_name;
   if (typeof name !== "string") return "the call could not be read";
@@ -501,8 +530,13 @@ function decide(payload, env = process.env, cwd = process.cwd(), now = Date.now(
   }
   const [role] = held.roles;
   const checks = CHECKS[role];
-  if (!Object.hasOwn(checks, held.tool)) {
-    return `${held.tool} is not a ${role} tool the desk skills call; they call ${Object.keys(checks).join(", ")}`;
+  // The native apps namespace uses a second separator before the method. The
+  // tool bridge gives the same method a flat name.
+  const openAIMail = codex && role === "mail" && name.startsWith("mcp__codex_apps__gmail_");
+  const methods = openAIMail ? CODEX_MAIL : checks;
+  const method = openAIMail ? name.replace(/^mcp__codex_apps__gmail__/u, "mcp__codex_apps__gmail_") : held.tool;
+  if (!Object.hasOwn(methods, method)) {
+    return `${held.tool} is not a ${role} tool the desk skills call; they call ${Object.keys(methods).join(", ")}`;
   }
   let addresses = null;
   const known = () => {
@@ -510,7 +544,7 @@ function decide(payload, env = process.env, cwd = process.cwd(), now = Date.now(
     return addresses;
   };
   const accepted = () => acceptedHolds(desk.root, now);
-  return checks[held.tool](args, known, accepted);
+  return methods[method](args, known, accepted);
 }
 
 // The line the hook says for a refusal.
@@ -521,10 +555,10 @@ function refusalLine(reason) {
 // The whole decision over the text the harness sent: { code, message, said }. `message` is the
 // refusal's line, for stderr; `said` is a line for a call that goes through, which the hook hands
 // to the harness as the call's added context. Any fault is a refusal.
-function run(text, { env = process.env, decider = decide, now = Date.now() } = {}) {
+function run(text, { env = process.env, decider = decide, now = Date.now(), codex = false } = {}) {
   let reason;
   try {
-    reason = decider(JSON.parse(text), env, process.cwd(), now);
+    reason = decider(JSON.parse(text), env, process.cwd(), now, codex);
   } catch {
     reason = "the call could not be read, or the guard could not decide it";
   }

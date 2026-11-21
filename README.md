@@ -48,6 +48,23 @@ In an interactive `claude` session:
 
 To start the day, say "set up my desk". Then sign in to celorus-data: run `/mcp`, select it, and follow the prompt.
 
+### Codex
+
+With Codex installed, run:
+
+```sh
+codex plugin marketplace add https://github.com/Celorus/celorus-plugin.git
+codex plugin add celorus@celorus
+```
+
+After each install or update, review and approve the Celorus hooks before reading mail in Codex.
+In the Codex CLI, open `/hooks` to review them. Until you approve them, Codex can
+search mail outside your desk and run calendar calls without checking them. Start a new chat in
+your desk folder and say "Milan, open my day".
+
+The desk is not supported in Codex on Windows yet. You can still sign in and read
+company records there.
+
 ### Cowork
 
 1. Open **Customize, then Plugins**, and select **Add marketplace**.
@@ -68,10 +85,13 @@ organization's settings.
 
 Sign in with your Celorus account, through Google or email. There is no API key.
 
-Milan's workspace runs in Claude Code and Cowork, on your own computer. It needs Node.js 18 or
+Milan's workspace runs in Claude Code, Cowork and Codex, on your own computer. It needs Node.js 18 or
 newer, and Claude offers to install it.
 
 ### Updating
+
+In Codex, approve the Celorus hooks again after each update, before reading mail. In the CLI, open
+`/hooks`. Until you approve them, Codex can search mail outside your desk.
 
 In Claude Code (the CLI, an IDE, or the desktop app's Code tab), take a newer version by
 selecting **Update** on the Celorus plugin in the plugin list. If **Update** is greyed out, or

@@ -42,22 +42,44 @@ const BUDGET_MS = 3000;
 const REFUSE = 2;
 const FAULT = "the guard could not decide this call";
 
+// A supervised Codex worker must report an actual decision before its launcher
+// can release the call. A runtime wrapper exiting successfully is insufficient.
+const REPORT = process.argv[2] === "--codex" && process.argv[3] === "--report";
+function report(line, code) {
+  process.stdout.write(line + "\n", () => process.exit(code));
+}
+
+function reportRefusal(reason) {
+  report("DENY " + reason.replace(/[\r\n]+/g, " "), REFUSE);
+}
+
 function refuse(reason) {
-  process.stderr.write(`Refused by the desk's argument guard: ${reason}. Nothing was called.\n`);
+  const message = `Refused by the desk's argument guard: ${reason}. Nothing was called.`;
+  if (REPORT) return reportRefusal(message);
+  process.stderr.write(`${message}\n`);
   process.exit(REFUSE);
 }
 
 function main() {
+  const deadline = performance.now() + BUDGET_MS;
   const timer = setTimeout(() => refuse(`${FAULT} in time`), BUDGET_MS);
   require(path.join(ENGINE, "lib", "guard.js")).install("the desk's argument guard");
   const { run } = require(path.join(ENGINE, "live", "shapes.js"));
+  const codex = process.argv[2] === "--codex";
   process.on("uncaughtException", () => refuse(FAULT));
   const chunks = [];
   process.stdin.on("data", (chunk) => chunks.push(chunk));
   process.stdin.on("error", () => refuse("the call could not be read"));
   process.stdin.on("end", () => {
+    const { code, message, said } = run(Buffer.concat(chunks).toString("utf8"), { codex });
     clearTimeout(timer);
-    const { code, message, said } = run(Buffer.concat(chunks).toString("utf8"));
+    if (codex && performance.now() >= deadline) return refuse(`${FAULT} in time`);
+    if (REPORT) {
+      if (code !== 0) return reportRefusal(message || FAULT);
+      if (!said) return report("ALLOW", 0);
+      const context = { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said } };
+      return report("CONTEXT " + JSON.stringify(context), 0);
+    }
     if (message) process.stderr.write(`${message}\n`);
     if (!said) process.exit(code);
     // the line is written whole before the hook ends
