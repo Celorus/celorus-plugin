@@ -47,12 +47,13 @@ const FAULT = "the guard could not decide this call";
 const WINDOWS = process.argv[2] === "--codex" && process.argv[3] === "--windows-worker";
 const REPORT = process.argv[2] === "--codex" && process.argv[3] === "--report";
 
-// THE SWITCH for Gmail reads in a desk under Codex on Windows. True: the worker refuses them
-// (search_threads, get_thread and Codex's own Gmail search and thread read) and checks drafts and
-// calendar calls as on Mac and Linux. False: reads are checked as on Mac and Linux too. Flipping
-// it also means changing the Windows session line (scripts/codex_hook_matcher.py), the public
-// README and the tests that pin both (tests/test_codex_hook_matcher.py).
-const WINDOWS_PAUSES_GMAIL_READS = true;
+// THE SWITCH for Gmail reads in a desk under Codex on Windows. False, as it ships: reads
+// (search_threads, get_thread and Codex's own Gmail search and thread read) are checked as on Mac
+// and Linux, with drafts and calendar calls. True: the worker refuses every desk read and still
+// checks drafts and calendar calls, the quick way back if a read check shows a problem there.
+// Flipping it also means changing the Windows session line (scripts/codex_hook_matcher.py), the
+// public README and the tests that pin both (tests/test_codex_hook_matcher.py).
+const WINDOWS_PAUSES_GMAIL_READS = false;
 function report(line, code) {
   process.stdout.write(line + "\n", () => process.exit(code));
 }

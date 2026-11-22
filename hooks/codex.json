@@ -9,7 +9,7 @@
             "command": "exec /bin/sh -c 'exec bash \"$PLUGIN_ROOT/hooks/session-start\" startup'",
             "async": false,
             "timeout": 10,
-            "commandWindows": "echo \"Milan here. Ask me about a company to read its hosted records. On Windows, Codex pauses Gmail reads in a Celorus desk.\""
+            "commandWindows": "echo \"Milan here. Ask me about a company to read its hosted records. In a Celorus desk, Codex checks Gmail and calendar calls as it does on a Mac.\""
           }
         ]
       },
@@ -21,7 +21,7 @@
             "command": "exec /bin/sh -c 'exec bash \"$PLUGIN_ROOT/hooks/session-start\"'",
             "async": false,
             "timeout": 10,
-            "commandWindows": "echo \"Milan here. Ask me about a company to read its hosted records. On Windows, Codex pauses Gmail reads in a Celorus desk.\""
+            "commandWindows": "echo \"Milan here. Ask me about a company to read its hosted records. In a Celorus desk, Codex checks Gmail and calendar calls as it does on a Mac.\""
           }
         ]
       }

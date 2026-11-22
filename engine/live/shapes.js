@@ -467,7 +467,8 @@ function acceptedHolds(root, now) {
 
 // Null lets the call through; ASIDE lets it through and says the guard stood aside; a sentence is
 // why it is refused. `skipEmptyFolder` and `pauseMailReads` are set only by the Windows Codex
-// worker (the argument guard's hook in hooks/): the second refuses the desk's Gmail reads there.
+// worker (the argument guard's hook in hooks/): the second, when that hook's switch is on, refuses
+// the desk's Gmail reads there.
 function decide(
   payload,
   env = process.env,
