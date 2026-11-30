@@ -55,10 +55,10 @@ const TOOLS = [
               book_source: { type: "string", enum: [...BOOK_SOURCES] },
               baseline_minutes: {
                 type: "integer",
-                description: "How long researching one lead takes today, in minutes, self-reported.",
+                description: "Self-reported minutes to research one lead, when recorded.",
               },
             },
-            required: ["handle", "role", "book_source", "baseline_minutes"],
+            required: ["handle", "role", "book_source"],
             additionalProperties: false,
           },
         },

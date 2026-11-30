@@ -111,7 +111,7 @@ function deskName(value) {
 function seatOf(seat, i, seen) {
   const at = `seats[${i}]`;
   if (seat === null || typeof seat !== "object" || Array.isArray(seat)) {
-    refuse(`${at} is an object: handle, role, book_source and baseline_minutes.`);
+    refuse(`${at} is an object: handle, role, book_source and optional baseline_minutes.`);
   }
   const keys = ["handle", "role", "book_source", "baseline_minutes"];
   const extra = Object.keys(seat).filter((key) => !keys.includes(key));
@@ -124,15 +124,15 @@ function seatOf(seat, i, seen) {
   seen.add(handle);
   if (!SEAT_ROLES.includes(role)) refuse(`${at}.role is one of: ${SEAT_ROLES.join(", ")}.`);
   if (!BOOK_SOURCES.includes(book)) refuse(`${at}.book_source is one of: ${BOOK_SOURCES.join(", ")}.`);
-  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
+  if (minutes !== undefined && (!Number.isInteger(minutes) || minutes < 1 || minutes > 600)) {
     refuse(`${at}.baseline_minutes is how long researching one lead takes today, in whole minutes, from 1 to 600.`);
   }
-  return { handle, role, book, minutes: String(minutes) };
+  return { handle, role, book, minutes };
 }
 
 function seatsOf(seats) {
   if (!Array.isArray(seats) || !seats.length) {
-    refuse("`seats` is a list of one or more seats, this machine's seat first, each { handle, role, book_source, baseline_minutes }.");
+    refuse("`seats` is a list of one or more seats, this machine's seat first, each with handle, role and book_source.");
   }
   const seen = new Set();
   return seats.map((seat, i) => seatOf(seat, i, seen));
@@ -372,6 +372,7 @@ function planOf(a) {
   const shipped = templates(scaffold);
   const quotedName = a.name.split("\\").join("\\\\").split('"').join('\\"');
   const first = a.seats[0];
+  const logBaselineSource = a.seats.some((seat) => seat.minutes !== undefined) ? "self-reported" : "unmeasured";
   const switches = Object.fromEntries(
     Object.entries(SWITCHES).map(([key, role]) => [key, String(a.systems.find((r) => r.role === role).state === S.CONNECTED)]),
   );
@@ -380,7 +381,12 @@ function planOf(a) {
     handle: seat.handle,
     role: seat.role,
     book_source: seat.book,
-    baseline: seat.minutes,
+    baseline: String(seat.minutes ?? "null"),
+    baseline_source: seat.minutes === undefined ? "unmeasured" : "self-reported",
+    baseline_line: seat.minutes === undefined
+      ? "Research time has yet to be measured."
+      : `Baseline: ${seat.minutes} minutes per lead,\nself-reported at install on ${a.now.slice(0, 10)}.`,
+    log_baseline_source: logBaselineSource,
     ...switches,
     now: a.now,
     date: a.now.slice(0, 10),

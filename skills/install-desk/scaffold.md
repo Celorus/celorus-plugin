@@ -6,7 +6,11 @@ Templates for every file `install-desk` writes. Placeholders: `{{desk}}` the des
 older seat page may carry `desk-head`, `operator` or `other`), `{{book_source}}` one of
 `crm-export`, `sheet`, `typed`,
 `{{mail}}`, `{{calendar}}`, `{{drive}}` each `true` or `false`, `{{baseline}}` the
-self-reported minutes per lead, `{{now}}` the ISO 8601 timestamp with offset, `{{date}}`
+self-reported minutes per lead or `null`, `{{baseline_source}}` as `self-reported` or
+`unmeasured`, and `{{baseline_line}}` as the seat's baseline sentence. The desk log's
+`{{log_baseline_source}}` is `self-reported` when any seat has a number and `unmeasured`
+otherwise. A seat without a baseline supplies no savings figure. `{{now}}` is the
+ISO 8601 timestamp with offset, `{{date}}`
 and `{{time}}` the same moment as a date, `YYYY-MM-DD`, and a 24-hour clock time, `HH:MM`.
 `{{model_version}}` the `model_version` in this skill's `model/model.md`, `{{pack}}` and
 `{{pack_version}}` the pack name and version from the desk bundle's `model/pack.md`, or `""`
@@ -112,7 +116,7 @@ title: Desk log
 description: One row per lead-action; the measurement instrument the month-2 gate reads
 timestamp: {{now}}
 columns: [date, seat, lead, source, minutes, action, outcome, mark, by]
-baseline_source: self-reported
+baseline_source: {{log_baseline_source}}
 blank: "·"
 ---
 
@@ -244,13 +248,12 @@ connector_mail: {{mail}}
 connector_calendar: {{calendar}}
 connector_drive: {{drive}}
 baseline_minutes_per_lead: {{baseline}}
-baseline_source: self-reported
+baseline_source: {{baseline_source}}
 ---
 
 # Seat: {{handle}}
 
-Role: {{role}}. Book: {{book_source}}. Baseline: {{baseline}} minutes per lead,
-self-reported at install on {{date}}.
+Role: {{role}}. Book: {{book_source}}. {{baseline_line}}
 
 ## Connections
 ```

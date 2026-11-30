@@ -23,6 +23,7 @@ const SENT = require("../lib/workingsets.json");
 const { loadDeskModel, drawnKinds } = require("../check/model.js");
 const { readOutsideFences, sectionSpan } = require("../check/text.js");
 const V = require("../check/values.js");
+const { deskMd, seatHandles } = require("../write/facts.js");
 const { dumpLines, markMoments, sameValue, momentText, Moment, isCollection } = require("./yaml.js");
 const {
   withLogEntry,
@@ -1518,7 +1519,19 @@ function renameWords(run, modelDir, changesList) {
 function writeModelPagesAndSettings(run, modelDir, packDir) {
   const shipped = templates();
   for (const rel of REQUIRED_FILES_V2) {
-    if (!isFile(at(run.desk, rel)) && Object.hasOwn(shipped, rel)) run.write(rel, fill(shipped[rel], values(run)));
+    if (isFile(at(run.desk, rel)) || !Object.hasOwn(shipped, rel)) continue;
+    const fields = values(run);
+    if (rel === "celorus/desk-log.md") {
+      const desk = deskMd(run.root, "The desk log was not recreated.");
+      const folder = desk.graph ? "shared/seats" : "seats";
+      const recorded = seatHandles(run.root, desk).some((handle) => {
+        const head = readHead(at(run.root, `${folder}/${handle}.md`)).head || {};
+        const minutes = V.own(head, "baseline_minutes_per_lead");
+        return Number.isInteger(minutes) && minutes >= 1 && minutes <= 600;
+      });
+      fields.log_baseline_source = recorded ? "self-reported" : "unmeasured";
+    }
+    run.write(rel, fill(shipped[rel], fields));
   }
   const before = run.changed.size;
   const pagesOf = (dir) => fs.readdirSync(dir).filter((name) => name.endsWith(".md")).sort(V.compareText);

@@ -13,9 +13,9 @@ must_have:
 - connector_mail
 - connector_calendar
 - connector_drive
-- baseline_minutes_per_lead
 - baseline_source
 usual:
+- baseline_minutes_per_lead
 - knows
 - introduced_by
 connections:
@@ -28,9 +28,9 @@ field_lists: []
 
 Group: us. Pages live in `seats/`.
 
-Must carry: `handle`, `role`, `book_source`, `connector_mail`, `connector_calendar`, `connector_drive`, `baseline_minutes_per_lead`, `baseline_source`.
+Must carry: `handle`, `role`, `book_source`, `connector_mail`, `connector_calendar`, `connector_drive`, `baseline_source`.
 
-May carry: `knows`, `introduced_by`.
+May carry: `baseline_minutes_per_lead`, `knows`, `introduced_by`.
 
 - `knows -> person, draws a line`
 - `introduced_by -> person, draws a line`
