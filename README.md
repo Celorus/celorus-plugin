@@ -32,7 +32,7 @@ A firm with entitled access also gets leads and, on a person's profile, the role
 Paste this into Claude, Codex or your own AI tool:
 
 ```text
-Install the Celorus plugin from github.com/Celorus/celorus-plugin for me, end to end. If you can run commands on this computer, do it yourself. In Claude Code, run `claude plugin marketplace add Celorus/celorus-plugin`, then `claude plugin install celorus@celorus`. In any other agent, add the MCP server https://app.celorus.com/mcp to your own settings. If you can't run commands, walk me through adding a custom connector at https://app.celorus.com/mcp in this app's settings, one step at a time. When it's done, tell me if I need to restart, then let's start with "open my day".
+Install the Celorus plugin from github.com/Celorus/celorus-plugin for me, end to end. If you can run commands on this computer, do it yourself. In Claude Code, run `claude plugin marketplace add Celorus/celorus-plugin`, then `claude plugin install celorus@celorus`. In Codex, follow the install steps at https://github.com/Celorus/celorus-plugin#codex or walk me through them if you can't run commands. After every install or update of the Celorus plugin in Codex, ask me to review and approve its hooks in `/hooks` before you read mail or use the calendar. For hosted company records in Codex, ask me to run `codex mcp login celorus-data` and complete sign-in in my browser. In Codex, set up my desk first. Give me the full path to the folder containing `celorus/index.md`. On my first `open my day` request, pass that full path as `desk` to the desk tools. In any other agent, add the MCP server https://app.celorus.com/mcp to your own settings. If you can't run commands in another app, walk me through adding a custom connector at https://app.celorus.com/mcp in this app's settings, one step at a time. When it's done, tell me if I need to restart, then let's start with "open my day".
 ```
 
 Or by hand.
@@ -55,12 +55,17 @@ With Codex installed, run:
 ```sh
 codex plugin marketplace add https://github.com/Celorus/celorus-plugin.git
 codex plugin add celorus@celorus
+codex mcp login celorus-data
 ```
+
+Complete the company-records sign-in in your browser.
 
 After each install or update, review and approve the Celorus hooks before reading mail in Codex.
 In the Codex CLI, open `/hooks` to review them. Until you approve them, Codex can
-search mail outside your desk and run calendar calls without checking them. Start a new chat in
-your desk folder and say "Milan, open my day".
+search mail outside your desk and run calendar calls without checking them. Say "set up my desk"
+and keep the full path to the folder containing `celorus/index.md`. Start a new chat in that
+folder and ask "Milan, open my day. Use the full path to my desk folder as `desk`", including
+the path from setup.
 
 On Windows, Codex checks Gmail reads, drafts and calendar calls when this chat uses a
 Celorus desk, as it does on a Mac. A mail search must name an address on your desk's pages.

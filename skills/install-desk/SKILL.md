@@ -153,6 +153,11 @@ and `reason`:
 is opened in. Tell the person to open their AI in the desk's folder: in the Claude desktop app, a
 new session in the Code tab with that folder chosen; in a terminal, go to that folder and start
 `claude` or `codex` there. Then tell them the first thing to ask there: "Open my day".
+In Codex, take the folder named by `pull`'s `desk` answer. If the path starts with `~`,
+replace `~` with the user's absolute home folder. This includes `~/` and `~\`.
+Use the resulting absolute path to the folder containing `celorus/index.md` and say:
+"Milan, open my day. Pass this full desk path as `desk` to the desk tools."
+Put the actual path in the request so the person can copy it into their new session.
 Nothing else is set up on this path, and `scaffold_desk` is never called. The reply still says
 the usage sentence before that first ask, as *Last step: the usage line* says.
 
@@ -363,6 +368,8 @@ From `scaffold_desk`'s answer, never from a count of your own:
 - Each role in `none_on_this_desk`, on its own line, as the desk has none of it: for the CRM,
   "no CRM on this desk". Never say it among what is still to connect.
 - What to ask first, on a line of its own, in these words: "Ask this first: Milan, open my day".
+  In Codex, use the full folder path passed as `desk` to the successful `scaffold_desk` call
+  and give the same copyable request as in *When the desk is on this computer*.
   Then one line: on this desk's first day it shows a made-up sample morning, so they see how a
   day looks before their own leads are on it.
 - The usage sentence, on a line of its own, as *Last step: the usage line* says, picked by what
