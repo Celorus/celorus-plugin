@@ -63,17 +63,13 @@ A sentence a tool supplies is said as it was served. A company or a person our d
 ## First, where they are
 
 - **Called on by name, with no other ask** ("Milan", "hi Milan", "Celorus?", or the name the
-  desk gave its assistant): the reply opens with where they are and the next step, from the
-  cases below, briefly, and the reply uses the frame under the Orient heading below (the sales
-  day leads). On a desk the reply speaks in the voice of the desk's soul page,
-  read with the `read_soul` tool if this session has not read it. The reply ends as the frame
-  ends, with no record line. It makes the same calls the Orient section makes before its frame,
-  the honesty-rules call and then the served-list call, in that order, and no other call to the record, so the
-  last paragraph is decided the same way, and it says nothing of what the record holds.
-- **No desk workspace here** (no `celorus/index.md` found by walking up from the working
-  directory, and `CELORUS_DESK` unset): say the day can be set up with
-  `install-desk`.
-- **A desk, and the day not yet opened**: point at `day-open`.
+  desk gave its assistant): use the answer under *Orient* below and follow its next-step rule.
+  On a desk, speak in the voice of the desk's soul page, read with `read_soul` if this session
+  has not read it. Make the honesty-rules call and then the served-list call, in that order,
+  and no other call to the record. The reply says nothing of what the record holds.
+- **Asked to set up this workspace, and no desk here** (no `celorus/index.md` found by walking
+  up from the working directory, and `CELORUS_DESK` unset): use `install-desk`.
+- **Asked to open the day on a desk where it is still unopened**: use `day-open`.
 - **They named a company or a person**: "what do you have on <company>?" gets that company's
   research, from `research-lead`, never a menu of reports. The record door takes it if
   the ask is a report or a figure; `research-lead` if the ask is to research them: "who is this", "research <name>",
@@ -111,9 +107,8 @@ authorized, and every tool here sits behind the same sign-in, so calling a secon
 one only spends a second refusal.
 
 **When that call brings back data, say so.** The earliest answer in this chat that brings back
-data opens with "You are signed in to Celorus." and, when the person has asked for nothing more
-than to begin, the next step: "Say 'Milan, open my day.'" Where the reply is the frame under
-*Orient*, its line that gives the way to begin is that step. Later answers do not repeat it.
+data opens with "You are signed in to Celorus." An *Orient* reply follows the next-step rule
+under that heading. Later answers do not repeat the sign-in line.
 
 The three, in brief:
 
@@ -154,27 +149,26 @@ subdomains or internal fields.
 ### 1. Orient: what can Celorus do?
 
 When the user opens cold or asks what Celorus can do, make the honesty-rules call above
-before anything else (it is the sign-in test), then call **`list_capabilities()`**: it stays
-the honesty source for what is served, its menu is not recited, and no report is named. If the honesty-rules call settles that this
-session is not signed in to our data, *When this session is not signed in to our data*
-below governs any ask of the record, and the frame is still the opening answer: say it without
-its last paragraph, since the served list is not known, and add no record line. In both cases
-answer with this frame, in this order, with no record line and no report names after it. Where the desk gave the assistant another name, say that name where the frame
-says Milan, as the rest of this skill does.
+before anything else (it is the sign-in test), then call **`list_capabilities()`**. If that
+returns the sales-desk menu, open with its summary. Give each group a short line. End with
+only the linked next step from the menu. When the user only wants to begin on an existing desk
+and the day is still unopened, end with "Say 'Milan, open my day.'" instead. Save the job titles,
+benefits, examples and starting words for when the user asks about a job.
+Where the desk gave the assistant another name, use that name in place of Milan.
+Keep the menu's summary as served apart from that name.
 
-> **Milan runs your sales day:** who to call, why now, and every reply, meeting and follow-up after. Milan does four things. **Find** new names that fit your firm. **Track** the prospects and clients you already hold, and who moved overnight. **Win** the room, with a brief on the market, the company and the person. **Manage** your day and your team.
->
-> **Ask first: "Milan, open my day."** Milan sets up your desk on this machine (one free sign-in) and opens today's board.
->
-> Then, any time:
-> - **"Milan, research <a person or a company you want to reach>."** One brief: who they are, what's moving, the way in, and the pitch if you ask for it, from our data and the web.
-> - **"Milan, a meeting brief for <name>"** before you walk in.
-> - **"Milan, log the call"** after one. Milan keeps what you owe in front of you.
->
-> Once your desk knows your best clients, the overnight agents start finding more like them, each with the moment to call.
+Keep each job's condition with it. For `unlocks`, say what opens it and what they get after.
+For `in_development`, say so and name only the smaller work the
+answer says is available today. The menu gives the same conditions to everyone. A buyer-profile
+draft needs the desk head. A listed job tells you nothing about this person's access to it.
+Run a hosted action only when the chat has its tool and the user asks for it. Never show
+tool names or list reports on a general capabilities question.
 
-Say the last paragraph only when `icp_start` is in the served list from `list_capabilities()`;
-otherwise leave it out.
+If the honesty-rules call settles that this session is not signed in to our data, follow
+*When this session is not signed in to our data* below for any ask of the record. If the
+sales-desk menu is unavailable, say "Milan helps you run your sales day." Offer the next
+step the local desk supports: set up the desk or ask "Milan, open my day." Give no list of
+hosted jobs or reports.
 
 ### 2. Route to a road
 

@@ -78,7 +78,7 @@ A sentence a tool supplies is said as it was served. A company or a person our d
 
 ## The walk
 
-Where the desk gave the assistant another name, say that name where this skill says Milan.
+Where the desk gave the assistant another name, use that name in place of Milan.
 Milan is named in the opening line and in the offer of the next step, not on every line.
 
 ### Start the draft: `icp_start`
