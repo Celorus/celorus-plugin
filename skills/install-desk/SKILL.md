@@ -156,8 +156,8 @@ new session in the Code tab with that folder chosen; in a terminal, go to that f
 In Codex, take the folder named by `pull`'s `desk` answer. If the path starts with `~`,
 replace `~` with the user's absolute home folder. This includes `~/` and `~\`.
 Use the resulting absolute path to the folder containing `celorus/index.md` and say:
-"Milan, open my day. Pass this full desk path as `desk` to the desk tools."
-Put the actual path in the request so the person can copy it into their new session.
+"Milan, open my day. Use `<full desk path>` as `desk`."
+Replace `<full desk path>` with the actual path so the person can copy the request into their new session.
 Nothing else is set up on this path, and `scaffold_desk` is never called. The reply still says
 the usage sentence before that first ask, as *Last step: the usage line* says.
 
