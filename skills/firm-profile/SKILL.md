@@ -54,8 +54,7 @@ forbid, the rules win.
   and show only the people it returns: the tool caps them, and you never add anyone.
 - For each persona, say only what the tool's own fields hold, as given, and nothing made from
   them. A `count` of null never means nobody: say its `count_words`.
-- The preview is not a list of leads, and nothing goes into the desk's queue. Leads in the queue
-  come with a later build.
+- The preview is not a list of leads, and nothing goes into the desk's queue.
 - We do not read the firm's website. Say the `website` line that `icp_start` returns, and never
   offer to read the site.
 - Name a SEBI register only where a persona carries that register's line, or where a tool's own
@@ -141,10 +140,7 @@ person's `handle` as `sample` and the name as the firm gives it as `name`. Never
 ### Companies in trouble: the pick on a persona
 
 For a firm whose clients are companies in trouble, such as an insolvency, recovery or legal firm.
-With it on, a company with an insolvency, a forced sale, a SARFAESI notice or a wilful-defaulter
-listing comes to that persona like any other lead, with its opening line and a "Handle with
-care" line at the top. With it off, which is how every persona starts, such companies are left
-out of that persona's leads.
+This saves the firm's preference for research.
 
 - Offer it only when the firm's own words say its clients are companies in trouble, or the
   person asks for such companies. Never offer it to every firm. Never put it in the draft
@@ -159,10 +155,10 @@ out of that persona's leads.
   draft that turned a pick on is waiting drops that pick with no refusal. Pass every other
   persona as given, and make the change on the persona the person named alone. When no persona
   has it on, a persona that leaves it out reads as off.
-- It goes live only when the head makes the profile the firm's own (`icp_make_yours`). Where the
-  person is not the head, say that the head's step makes it live.
-- When you show a persona that has it on, say this line under it: "Asks for companies in
-  trouble. These leads come like any other lead, with a "Handle with care" line at the top."
+- The choice becomes part of the firm's profile when the head makes it the firm's own
+  (`icp_make_yours`). Where the person is not the head, say that the head takes this step.
+- When you show a persona that has it on, say this line under it: Asks for companies in
+  trouble. We add a "Handle with care" note to any such lead we show.
   Say nothing of it for a persona that has it off.
 
 ### Make it the firm's own: `icp_make_yours`
