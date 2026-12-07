@@ -339,7 +339,7 @@ async function makeOne(root, tool, args, d, { over } = {}) {
   const { files, skipped, contract, places, named } = workingSet(root, tool, args);
   let before = null;
   try {
-    before = contract === 2 ? base.held(root) : null;
+    before = contract === 2 ? base.held(root, d.home) : null;
   } catch (err) {
     // a link, or a folder, where the held file goes is no base this link can trust: `refused`
     // says why
@@ -361,9 +361,9 @@ async function makeOne(root, tool, args, d, { over } = {}) {
   if (done !== null && contract === 2 && made.kept) {
     // the pages are written and the answer stands, whatever holding its base meets
     try {
-      base.afterKept(root, before, made.kept, made.kept_paths);
+      base.afterKept(root, before, made.kept, made.kept_paths, d.home);
     } catch {
-      forget(root);
+      forget(root, d.home);
     }
   }
   return { made, result, applied: done !== null };
@@ -371,9 +371,9 @@ async function makeOne(root, tool, args, d, { over } = {}) {
 
 // No base held, as far as the desk lets it be cleared: one left in place is one the storage has
 // moved past, which the door refuses (stale_base).
-function forget(root) {
+function forget(root, home) {
   try {
-    base.clear(root);
+    base.clear(root, home);
   } catch {
     // a link where the file was: the link writes nothing through it
   }
@@ -402,46 +402,67 @@ const NO_BASE_MAYBE = "an answer to it was lost on its way back, and this desk n
 // other than the one it was sent over (a pull): made over that read, each could be made twice.
 // Answers how many.
 function setAsideReadAgain(root, d) {
-  const held = base.held(root);
+  const held = base.held(root, d.home);
   const now = held && base.isBase(held.base) ? held.base : null;
   let n = 0;
-  for (const name of queue.waiting(root)) {
-    const entry = queue.read(root, name);
-    if (entry === null || entry.sent !== "maybe" || madeOver(entry) === now) continue;
-    queue.setAside(root, name, READ_AGAIN, d.now());
+  for (const name of queue.waiting(root, d.home)) {
+    const entry = queue.read(root, name, d.home);
+    // a queued call that is not the link's own is left as it is (lib/queue.js UNTRUSTED)
+    if (entry === null || entry === queue.UNTRUSTED || entry.sent !== "maybe" || madeOver(entry) === now) continue;
+    queue.setAside(root, name, READ_AGAIN, d.now(), d.home);
     n += 1;
   }
   return n;
 }
 
 // The line that says how many queued calls were made and written before the answer's own.
+const NO_RECORD = "The link could not write its record of this change in ~/.celorus/link/ before sending it, so it was not sent.";
 const madeFirst = (made) => (made ? ` Before that, ${made} change(s) queued on this desk were made and written on it.` : "");
 
 // The queued calls, made in order. Stops at the first that cannot be made: offline, stopped at
 // the sign-in, or by a failure that passes (kept, to be made later), or refused for itself (set
 // aside, never sent again). Each stop says how many were made and written before it.
 async function drain(root, d) {
-  const names = queue.waiting(root);
+  const names = queue.waiting(root, d.home);
   let made = 0;
+  // queued calls that are not the link's own are not in `names`: never made, moved or removed, and
+  // every answer for the desk says how many (namingSetAside)
+  let started = null;
+  // the call just tried stays queued and is known not to have been kept: it is no longer one that
+  // may have been kept (lib/queue.js begin)
+  const unstart = () => {
+    if (started !== null) queue.release(root, started, d.home);
+    started = null;
+  };
   const wait = (words, structured) => {
+    unstart();
     const left = names.length - made;
     return { stop: answer(`${words} The ${left} queued change(s) still wait, and are made at the next change made through the link; this change was not made.${madeFirst(made)}`, structured, true) };
   };
   const setAside = (name, tool, words, structured) => {
-    queue.setAside(root, name, words, d.now());
+    queue.setAside(root, name, words, d.now(), d.home);
     return { stop: answer(`A change queued on this desk (${tool}) was set aside in ${queue.queueRel()}/refused/ and will not be sent again: ${words} The new change was not made; make it again.${madeFirst(made)}`, structured, true) };
   };
   for (const name of names) {
-    const entry = queue.read(root, name);
+    started = null;
+    const entry = queue.read(root, name, d.home);
+    // one that stopped being the link's own since the list was made is left as it is
+    if (entry === queue.UNTRUSTED) continue;
     if (entry === null) return setAside(name, "unreadable", "it could not be read.", { state: "queue_stopped" });
     let one;
     try {
       // a queued call is checked as a live one is, before it is made
       const checked = checkInput(entry);
+      // its number is kept on this computer before the call is sent (Windows), or it is not sent
+      const begun = queue.begin(root, name, d.home);
+      if (begun === false) return wait(NO_RECORD, { state: "waiting" });
+      // one started before stays one that may have been kept, whatever this try answers
+      started = begun === "new" ? name : null;
       one = await makeOne(root, checked.tool, checked.args, d, entry.sent === "maybe" ? { over: madeOver(entry) } : {});
     } catch (err) {
       if (err instanceof LinkError && err.network) {
-        if (err.sent === "maybe") queue.mayBeKept(root, name, err.readBase);
+        if (err.sent === "maybe") queue.mayBeKept(root, name, err.readBase, d.home);
+        else unstart();
         return { offline: true, made };
       }
       if (err instanceof LinkError && SIGN_IN_CODES.includes(err.code)) return wait(err.message, { state: err.code === "signed_out" ? "signed_out" : "waiting" });
@@ -454,7 +475,7 @@ async function drain(root, d) {
     if (one.readAgain) return setAside(name, entry.tool, READ_AGAIN, { state: "queue_stopped", tool: entry.tool, reason: "read_again" });
     if (one.made.state === "refused" && PASSING_REASONS.includes(one.made.reason)) {
       const words = say(one.made.message) || "The desk server could not make it now.";
-      if (MAYBE_OWN.includes(one.made.reason) && queue.stopped(root, name) >= MAX_STOPS) {
+      if (MAYBE_OWN.includes(one.made.reason) && queue.stopped(root, name, d.home) >= MAX_STOPS) {
         return setAside(name, entry.tool, `${words} It was stopped so ${MAX_STOPS} times.`, { state: "queue_stopped", tool: entry.tool, reason: one.made.reason });
       }
       return wait(words, { state: one.made.reason === "account_busy" ? "busy" : "waiting" });
@@ -489,7 +510,7 @@ async function drain(root, d) {
       const words = one.result.content.map((c) => c.text).join(" ");
       return setAside(name, entry.tool, words, { ...one.result.structuredContent, queued_tool: entry.tool });
     }
-    queue.done(root, name);
+    queue.done(root, name, d.home);
     made += 1;
   }
   return { made };
@@ -506,7 +527,7 @@ function queued(root, tool, args, d, made = 0, { stale = false, sent = "maybe", 
   let n;
   try {
     workingSet(root, tool, args);
-    n = queue.add(root, tool, args, d.now(), stale ? "answered" : sent, readBase);
+    n = queue.add(root, tool, args, d.now(), stale ? "answered" : sent, readBase, d.home);
   } catch (err) {
     if (stale && err instanceof LinkError && QUEUE_REFUSED.includes(err.code)) {
       const why = err.code === "queue_full" ? "the queue on this desk is full" : "the desk's .gitignore does not keep .celorus/ out of git, so a queued change could reach the desk's git; give it the line .celorus/ and no line starting with ! that could let it back in";
@@ -545,9 +566,25 @@ function withDefaults(deps = {}) {
   };
 }
 
+// `text` with the home folder written as ~, so a path never shows the user's name. On Windows a
+// path's case is not told apart (a drive letter, Users), so the home is found whatever its case.
+function tilde(text, home) {
+  if (typeof home !== "string" || home === "") return text;
+  const windows = process.platform === "win32";
+  // a home written with a separator at its end (C:\Users\ab\) is the same folder; a bare root
+  // (/, C:\) stays as it is
+  const bare = home.replace(/[\\/]+$/u, "");
+  const kept = bare === "" || (windows && /^[A-Za-z]:$/u.test(bare)) ? home : bare;
+  const escape = (part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  // on Windows both separators name the same folder (a path written with forward slashes is the same one)
+  const escaped = windows ? kept.split(/[\\/]/u).map(escape).join("[\\\\/]") : escape(kept);
+  // only where a path separator, a quote, a space or the end of the text follows: a home of
+  // C:\Users\ab leaves C:\Users\abc\desk whole
+  return text.replace(new RegExp(`${escaped}(?=[\\\\/'"\\s]|$)`, windows ? "giu" : "gu"), "~");
+}
+
 function shown(err, d) {
-  const text = err.message || "";
-  return d.home ? text.split(d.home).join("~") : text;
+  return tilde(err.message || "", d.home);
 }
 
 // The words every answer on a desk ends with while changes are set aside: how many, where, and
@@ -570,22 +607,42 @@ function adding(result, words) {
   return out;
 }
 
-function namingSetAside(root, result) {
+// The words said every time a desk has queued files the link did not write or can no longer vouch
+// for (one copied from another device, put back from the folder's history, or left by a desk folder
+// that was moved): how many, and where. The link leaves them as they are.
+// A file whose own word says it may have been sent could be made on the storage already, so the
+// words then tell the person to look whether the change is there before making it again.
+function passedOverWords(n, root, home, maybe = 0) {
+  const shownWhere = tilde(path.join(root, queue.queueRel()), home);
+  const lead = `${n} file(s) in ${shownWhere} were passed over: this link did not write them on this computer, or can no longer vouch for them (a desk folder that was moved or copied counts as a new desk).`;
+  if (maybe) {
+    return `${lead} ${maybe} of them may already have been made on the storage, so do not make one again before you have looked in the desk (pull it first) whether its change is already there, or it could be made twice. The link has not moved or deleted them. If a change is not there and is still wanted, make it again through the link, then delete the file.`;
+  }
+  return `${lead} They were not made, and the link has not moved or deleted them. If a change in one is still wanted, make it again through the link, then delete the file.`;
+}
+
+function namingSetAside(root, result, home = undefined) {
   let n = 0;
+  let passed = 0;
+  let maybe = 0;
   try {
     n = queue.setAsideCount(root);
+    passed = queue.passedOver(root, home);
+    maybe = passed ? queue.passedOverMaybe(root, home, passed) : 0;
   } catch {
     return result;
   }
-  if (!n) return result;
-  return adding(result, setAsideWords(n));
+  let out = result;
+  if (passed) out = adding(out, passedOverWords(passed, root, home, maybe));
+  if (n) out = adding(out, setAsideWords(n));
+  return out;
 }
 
 // The link's `make` tool: { tool, arguments } in, an MCP tool result out.
 async function make(input, deps) {
   const at = { root: null };
   const result = await makeIn(input, deps, at);
-  return at.root === null ? result : namingSetAside(at.root, result);
+  return at.root === null ? result : namingSetAside(at.root, result, withDefaults(deps).home);
 }
 
 async function makeIn(input, deps, at) {
@@ -604,7 +661,7 @@ async function makeIn(input, deps, at) {
       return before.stop;
     }
     if (before.offline) {
-      d.log(`make ${tool}: offline, queued behind ${queue.waiting(root).length}`);
+      d.log(`make ${tool}: offline, queued behind ${queue.waiting(root, d.home).length}`);
       return queued(root, tool, checked.args, d, before.made, { sent: "never" });
     }
     let one;
@@ -642,4 +699,4 @@ async function makeIn(input, deps, at) {
   }
 }
 
-module.exports = { NOTHING, SERVED, SIGN_IN_CODES, answer, deskFor, deskFound, make, namingSetAside, refuseHomeDesk, refused, say, served, setAsideReadAgain, shown, withDefaults };
+module.exports = { NOTHING, SERVED, SIGN_IN_CODES, answer, deskFor, deskFound, make, namingSetAside, refuseHomeDesk, refused, say, served, setAsideReadAgain, shown, tilde, withDefaults };

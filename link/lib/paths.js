@@ -177,6 +177,24 @@ function pathOk(rel) {
   return parts.every((part) => part !== "" && part !== "." && part !== ".." && Buffer.byteLength(part, "utf8") <= CAPS.partBytes);
 }
 
+// A file moved over another (the link writes a fresh file beside the old, then moves it). On Windows
+// a virus scanner or an indexer may hold either file for a moment, and the move is refused then
+// with EPERM, EACCES or EBUSY: it is tried again a few times over about a second, then fails with
+// the error it had. Elsewhere it is tried once.
+const MOVE_HELD = Object.freeze(["EPERM", "EACCES", "EBUSY"]);
+const MOVE_WAITS_MS = Object.freeze([50, 100, 200, 300, 400]);
+function renameOver(from, to) {
+  for (let tried = 0; ; tried += 1) {
+    try {
+      fs.renameSync(from, to);
+      return;
+    } catch (err) {
+      if (process.platform !== "win32" || !err || !MOVE_HELD.includes(err.code) || tried >= MOVE_WAITS_MS.length) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, MOVE_WAITS_MS[tried]);
+    }
+  }
+}
+
 function lstatOrNull(file) {
   try {
     return fs.lstatSync(file);
@@ -207,6 +225,27 @@ function standing(root, rel) {
     if (i === parts.length - 1) return st;
   }
   return "absent";
+}
+
+// Whether a file, as lstat found it, is the link's own as the link writes it. On a Mac or Linux:
+// mode 0600, and this user's. Windows reports neither: Node gives a mode from the read-only flag
+// alone (0666 for a file that can be written, 0444 for one that cannot) and no owner (no uid), so
+// there this check proves only that the file is a plain file (never a folder; lstat reports a link
+// as a link, so isFile() already refuses one, and the isSymbolicLink() test is kept as a second
+// guard), with one name (nlink 1: a hard link is a second name for a file made elsewhere), and
+// not read-only. It does NOT prove who wrote the file: a file synced in by OneDrive from another
+// device, or by someone the folder is shared with, passes it. What proves this device wrote a file
+// there is the `mac` that lib/token.js makes with this device's key, which base.js and queue.js
+// check as well. The mode values accepted there (0666, and 0600, which Node does not report on
+// Windows and is kept as a harmless extra) also have no execute bit; that is no proof of anything.
+// Where the file lives is the folder the caller reached through standing(), which refuses a link
+// on the way, under this user's own desk folder or home folder.
+function ownFile(st) {
+  if (process.platform === "win32") {
+    const mode = st.mode & 0o777;
+    return st.isFile() && !st.isSymbolicLink() && st.nlink === 1 && (mode === 0o600 || mode === 0o666);
+  }
+  return (st.mode & 0o777) === 0o600 && (typeof process.getuid !== "function" || st.uid === process.getuid());
 }
 
 // What readBytes answers for a file over the cap: it is not read.
@@ -262,4 +301,4 @@ function badPath(rel) {
   return new LinkError("path", `${JSON.stringify(rel)} is not a path the desk server takes. Nothing was sent.`);
 }
 
-module.exports = { CAPS, NEVER_SENT, ODD_NAME, SPARE, TOO_BIG, WRITE_FILES, backIn, commonWritable, engineLines, fold, graphWritable, ignoreLines, ignoresSeat, neverSent, writable, badPath, linkInside, looksLikeText, lstatOrNull, pathOk, readBytes, standing, textOf, tooBig };
+module.exports = { CAPS, NEVER_SENT, ODD_NAME, SPARE, TOO_BIG, WRITE_FILES, backIn, commonWritable, engineLines, fold, graphWritable, ignoreLines, ignoresSeat, neverSent, ownFile, writable, badPath, linkInside, looksLikeText, lstatOrNull, renameOver, pathOk, readBytes, standing, textOf, tooBig };

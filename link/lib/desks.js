@@ -16,6 +16,7 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const P = require("./paths.js");
 const token = require("./token.js");
 
 const FILE = "desks.json";
@@ -24,7 +25,7 @@ const VERSION = 1;
 const MOST = 20;
 const SEAT_FOLDER = /^seats\/[0-9]{1,12}\/$/u;
 
-const ownFile = (st) => st.isFile() && (st.mode & 0o777) === 0o600 && (typeof process.getuid !== "function" || st.uid === process.getuid());
+const ownFile = (st) => st.isFile() && P.ownFile(st);
 
 // Whether `root` is named as the graph of `seatFolder` (seats/<n>/) is named in its firm folder: a
 // folder <n> in a folder seats. A pull finds a remembered folder only so, so none other is kept.
@@ -98,7 +99,7 @@ function remember(home, seatFolder, root) {
     } finally {
       fs.closeSync(fd);
     }
-    fs.renameSync(spare, file);
+    P.renameOver(spare, file);
     return true;
   } catch {
     try {

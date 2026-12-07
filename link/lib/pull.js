@@ -287,7 +287,7 @@ async function pullAt(root, d, fetched = null) {
     }
     incoming.set(key, { ...page, ...where });
   }
-  const held = base.held(root);
+  const held = base.held(root, d.home);
   const before = held ? held.pages : {};
   const here = onThisComputer(places);
   // each page here by its file, and each file a pulled page finds: a page here is the storage's,
@@ -354,7 +354,7 @@ async function pullAt(root, d, fetched = null) {
     }
   } catch (err) {
     if (!done.written.length && !done.removed.length) throw err;
-    return partWay(root, held, before, done, err);
+    return partWay(root, held, before, done, err, d);
   }
   const pagesHeld = { ...stillHeld };
   for (const page of incoming.values()) pagesHeld[page.named] = page.sha;
@@ -362,10 +362,10 @@ async function pullAt(root, d, fetched = null) {
   // shows the file open to all, and the link trusts it no further
   // a seed under way this desk began stays its own while the storage holds no desk.md of the seat
   const sealed = [...incoming.values()].some((page) => page.named === `${got.seat_folder}celorus/desk.md`);
-  let notHeld = !base.hold(root, got.base, pagesHeld, { seeding: Boolean(held && held.seeding) && !sealed, common: held ? held.common : null });
+  let notHeld = !base.hold(root, got.base, pagesHeld, { seeding: Boolean(held && held.seeding) && !sealed, common: held ? held.common : null, home: d.home });
   if (!notHeld) {
     try {
-      const now = base.held(root);
+      const now = base.held(root, d.home);
       notHeld = now === null || now.base !== got.base;
     } catch {
       notHeld = true;
@@ -389,13 +389,17 @@ async function pullAt(root, d, fetched = null) {
   const passed = skipped.length ? ` ${skipped.length} page(s) the storage holds were not written here, as the link writes only text pages, in the folders it writes, and never a name starting with a dot but a page in celorus/.views/: ${listed(skipped)}.` : "";
   let waiting = 0;
   try {
-    waiting = queue.waiting(root).length;
+    waiting = queue.waiting(root, d.home).length;
   } catch {
     waiting = 0;
   }
   const queuedWords = waiting && !notAside && !notHeld ? ` ${waiting} change(s) queued on this desk are made at the next change made through the link.` : "";
   const overWords = notHeld
-    ? ` This desk could not hold what it read of the storage as the link holds it, in a file only this user may read and write (${base.baseRel()}): the disk the desk is on may not keep file permissions. A change on this seat's graph is refused until that read is held: move the desk to a disk that keeps them, then pull again.`
+    ? token.proofNeeded() && queue.placeOf(root) === null
+      ? ` This desk could not hold what it read of the storage, as the link could not find the desk's folder on this computer's disk (the disk may not say where a folder is). A change on this seat's graph is refused until that read is held: pull again from a desk on a disk that does.`
+      : token.proofNeeded()
+        ? ` This desk could not hold what it read of the storage as the link holds it (${base.baseRel()}), as the link could not make or read this device's key, kept in the .celorus folder under your home folder. A change on this seat's graph is refused until that read is held: make sure the link may write in that folder, then pull again.`
+        : ` This desk could not hold what it read of the storage as the link holds it, in a file only this user may read and write (${base.baseRel()}): the disk the desk is on may not keep file permissions. A change on this seat's graph is refused until that read is held: move the desk to a disk that keeps them, then pull again.`
     : " The next change made through the link is made over this read.";
   const reason = notAside ? { reason: "not_set_aside" } : notHeld ? { reason: "not_held" } : {};
   return M.answer(
@@ -408,13 +412,13 @@ async function pullAt(root, d, fetched = null) {
 // A pull that stopped part way through writing here. What it wrote and removed is held as the
 // storage's, at the base held before it (only a pull that ends holds the storage's new base), so a
 // page written is never taken for one changed here; the answer says what was written.
-function partWay(root, held, before, done, err) {
+function partWay(root, held, before, done, err, d) {
   const pages = { ...before };
   for (const page of done.written) pages[page.named] = page.sha;
   for (const named of done.removed) delete pages[named];
   let kept = false;
   try {
-    kept = base.hold(root, held && base.isBase(held.base) ? held.base : null, pages, { seeding: Boolean(held && held.seeding), common: held ? held.common : null });
+    kept = base.hold(root, held && base.isBase(held.base) ? held.base : null, pages, { seeding: Boolean(held && held.seeding), common: held ? held.common : null, home: d.home });
   } catch {
     // what was held stays: a page written here then reads as changed here, and a pull refuses
     // it, never writing over it
@@ -435,7 +439,9 @@ function partWay(root, held, before, done, err) {
 function shownPath(folder, home) {
   if (typeof home !== "string" || home === "") return folder;
   const at = path.resolve(home);
-  return folder === at || folder.startsWith(at + path.sep) ? `~${folder.slice(at.length)}` : folder;
+  // on Windows a path's case is not told apart (a drive letter, Users), so the home is found whatever its case
+  const same = process.platform === "win32" ? (text) => text.toLowerCase() : (text) => text;
+  return same(folder) === same(at) || same(folder).startsWith(same(at + path.sep)) ? `~${folder.slice(at.length)}` : folder;
 }
 
 const within = (child, parent) => {
@@ -703,8 +709,8 @@ async function pull(input, deps) {
     }
   }
   if (root === null) return result;
-  const out = M.namingSetAside(root, result);
+  const out = M.namingSetAside(root, result, d.home);
   return found && out.structuredContent.state === "pulled" ? withFolder(out, root, d, { before, state }) : out;
 }
 
-module.exports = { GITIGNORE_LINES, pull, takes };
+module.exports = { GITIGNORE_LINES, pull, shownPath, takes };

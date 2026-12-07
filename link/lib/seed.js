@@ -212,7 +212,7 @@ async function seedAt(root, d) {
     storageBytes += Buffer.byteLength(page.content, "utf8");
   }
   for (const named of Array.isArray(got.skipped) ? got.skipped : []) if (typeof named === "string") storage.set(named, null);
-  let held = base.held(root);
+  let held = base.held(root, d.home);
   const deskNamed = `${own.prefix}celorus/desk.md`;
   const seatHeld = [...storage.keys()].filter((named) => named.startsWith(own.prefix));
   const commonHeld = [...storage.keys()].filter((named) => named.startsWith("common/"));
@@ -230,7 +230,7 @@ async function seedAt(root, d) {
     const { sent } = held.common;
     const ours = commonHeld.every((named) => storage.get(named) !== null && Object.hasOwn(sent, named) && sent[named] === storage.get(named));
     const common = ours ? "kept" : null;
-    if (!base.hold(root, held.base, held.pages, { seeding: true, common })) {
+    if (!base.hold(root, held.base, held.pages, { seeding: true, common, home: d.home })) {
       throw M.refused(`This desk could not hold the seed's base at ${base.baseRel()}, so no batch was sent. ${NOTHING}`);
     }
     d.log(`seed: the common space is ${ours ? "this seed's" : "another seat's"}`);
@@ -293,10 +293,10 @@ async function seedAt(root, d) {
   const opens = carryCommon ? (commonHeld.length ? "kept" : { sent: sentCommon }) : null;
   // a fresh seed's mark goes on before batch 1 is sent, so a batch 1 whose answer is lost leaves
   // this desk a seed to go on from once pulled; a batch 1 refused for certain puts back what was held
-  if (first && !base.hold(root, at, pages, { seeding: true, common: opens })) {
+  if (first && !base.hold(root, at, pages, { seeding: true, common: opens, home: d.home })) {
     throw M.refused(`This desk could not hold the seed's base at ${base.baseRel()}, so no batch was sent. ${NOTHING}`);
   }
-  const putBack = () => (held === null ? base.clear(root) : base.hold(root, held.base, held.pages, { seeding: held.seeding, common: held.common }));
+  const putBack = () => (held === null ? base.clear(root, d.home) : base.hold(root, held.base, held.pages, { seeding: held.seeding, common: held.common, home: d.home }));
   let kept = 0;
   // a resumed seed's storage holds the batches an earlier run kept (seatHeld, or the common pages
   // of the seed that opens the common space) besides this run's (the lane H panel on E10-G-1)
@@ -339,7 +339,7 @@ async function seedAt(root, d) {
       kept += named ? named.length : 0;
       d.log(`seed: stopped (partly_kept), ${n} batch(es) kept`);
       const part = named === null ? "and did not say which of its pages it kept" : `keeping ${named.length} of its ${batch.length} page(s)`;
-      const heldNow = named !== null && named.length > 0 ? base.hold(root, at, pages, { seeding: true, common: carryCommon ? "kept" : null }) : true;
+      const heldNow = named !== null && named.length > 0 ? base.hold(root, at, pages, { seeding: true, common: carryCommon ? "kept" : null, home: d.home }) : true;
       const heldWords = heldNow ? "" : ` What it kept could not be held at ${base.baseRel()}.`;
       return stop(`the storage stopped part way through batch ${n + 1} of ${batches.length}, ${part}.${heldWords}`, { reason: "partly_kept" }, named === null ? batch.length : 0);
     }
@@ -366,7 +366,7 @@ async function seedAt(root, d) {
     }
     kept += batch.length;
     // the last batch carries the desk.md, the seal: what is held after it is a desk's, no seed's
-    if (!base.hold(root, keptBase, pages, { seeding: n < batches.length - 1, common: carryCommon ? "kept" : null })) {
+    if (!base.hold(root, keptBase, pages, { seeding: n < batches.length - 1, common: carryCommon ? "kept" : null, home: d.home })) {
       return stop(`what the storage kept could not be held at ${base.baseRel()}.`, { reason: "not_held" });
     }
     at = keptBase;
@@ -415,7 +415,7 @@ async function seed(input, deps) {
       result = M.answer("The link stopped on an error it has no words for, part way through the seed. Look at the desk, pull it, then seed again.", { state: "failed" }, true);
     }
   }
-  return root === null ? result : M.namingSetAside(root, result);
+  return root === null ? result : M.namingSetAside(root, result, d.home);
 }
 
 module.exports = { BATCH, classOf, globPattern, rowsOf, seed };

@@ -130,7 +130,7 @@ function writePage(root, rel, data) {
   }
   try {
     P.standing(root, rel); // once more, just before: still no link on the way
-    fs.renameSync(spare, target);
+    P.renameOver(spare, target);
   } catch (err) {
     fs.rmSync(spare, { force: true });
     throw err;

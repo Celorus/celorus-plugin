@@ -24,13 +24,20 @@
 // link alone, never at a path a server named, never sent, and never written while the desk's
 // .gitignore does not keep .celorus/ out of git (the queue's rule). A file that does not read as
 // one holds nothing; a link at its place, or on the way to it, refuses the call, as the link
-// refuses any link. A held base the storage has moved past fails safe: the door answers
-// stale_base, and nothing is kept.
+// refuses any link. On Windows, which reports no mode or owner, the file also carries a `mac` of
+// this device's key (lib/token.js), and a file without one that matches holds nothing. That mac
+// covers the file's name and the desk's id (`desk`, made with the first file this device writes
+// there), and a generation (`gen`, one higher at each write) that this device remembers outside the
+// desk: a file restored from the folder's history, with a lower generation, holds nothing. A base
+// cleared on Windows is written over as `cleared` (the id and the generation stay) rather than
+// removed. A held base the storage has moved past fails safe: the door answers stale_base, and
+// nothing is kept.
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { LinkError } = require("./errors.js");
 const P = require("./paths.js");
+const T = require("./token.js");
 const queue = require("./queue.js");
 
 const FILE = "link-base.json";
@@ -58,15 +65,18 @@ function opensOf(value) {
   return { sent: out };
 }
 
-// Whether a plain file is the link's own as it writes it: this user's, 0600.
-const ownFile = (st) => (st.mode & 0o777) === 0o600 && (typeof process.getuid !== "function" || st.uid === process.getuid());
+// Whether a plain file is the link's own as it writes it: this user's, 0600 (on Windows, the
+// proof P.ownFile makes there, which does not show who wrote it: there the entry's `mac`, made with
+// this device's key (lib/token.js), does).
+const ownFile = P.ownFile;
 
 // The held { base, pages, seeding, common }, base null when none is held, seeding true only for a
 // base a seed's batch held, common { sent } or "kept" only for a seed's that opens the firm's
 // common space (null otherwise);
 // null when nothing is held, or the file is not the link's own or does not read: a file the link
-// cannot trust holds nothing.
-function held(root) {
+// cannot trust holds nothing. On Windows the file is also this device's own only when its `mac`
+// matches (`home`, the home folder, is where this device's key is kept).
+function held(root, home) {
   let data;
   try {
     const st = P.standing(root, baseRel());
@@ -86,6 +96,12 @@ function held(root) {
     return null;
   }
   if (entry === null || typeof entry !== "object" || entry.version !== VERSION) return null;
+  if (T.proofNeeded()) {
+    const place = queue.placeOf(root);
+    if (place === null || !T.entryWritten(home, entry, { role: "base", name: FILE, desk: entry.desk, place })) return null;
+    // a cleared base holds nothing; one with a generation below the one seen is an older file
+    if (entry.cleared === true || !Number.isSafeInteger(entry.gen) || entry.gen < Math.max(1, T.deskMark(home, entry.desk, "gen"))) return null;
+  }
   if (entry.base !== null && !isBase(entry.base)) return null;
   const pages = entry.pages;
   if (pages === null || typeof pages !== "object" || Array.isArray(pages)) return null;
@@ -100,35 +116,40 @@ function held(root) {
 // Holds `base` (or null) and `pages` (path to SHA-256) as this desk's, marked as a seed's when
 // `seeding`, and as one that opens the firm's common space when `common` too: a fresh file moved
 // over the old. Answers false, holding nothing, when the desk's .gitignore does not keep .celorus/
-// out of git.
-function hold(root, base, pages, { seeding = false, common = null } = {}) {
+// out of git. On Windows the entry is marked with this device's key (`home`, the home folder).
+function hold(root, base, pages, { seeding = false, common = null, home } = {}) {
   if (base !== null && !isBase(base)) throw new TypeError("not a base the storage gives");
   if (!queue.keptOutOfGit(root)) return false;
-  const dir = queue.folder(root, queue.SEAT);
   const sorted = {};
   for (const rel of Object.keys(pages).sort()) sorted[rel] = pages[rel];
-  const next = path.join(dir, `${FILE}.next`);
-  fs.rmSync(next, { force: true });
   const entry = { version: VERSION, base, pages: sorted };
   if (seeding === true) entry.seeding = true;
   const opens = seeding === true ? opensOf(common) : null;
   if (opens !== null) entry.common = opens;
-  queue.writeNew(next, JSON.stringify(entry));
-  fs.renameSync(next, path.join(dir, FILE));
-  return true;
+  return queue.writeBaseFile(root, entry, home);
 }
 
 // Nothing held: what this desk holds can no longer be kept as it should be.
-function clear(root) {
+// On Windows, where this device wrote the file, it is written over as cleared, so the desk's id and
+// the generation go on (a queued call is bound to the id; an older file is refused by the
+// generation); a file that is not this device's, or cannot be so written, is removed, as one is
+// where the desk's .gitignore does not keep .celorus/ out of git (nothing is written then).
+function clear(root, home) {
   const st = P.standing(root, baseRel());
-  if (st !== "absent") fs.rmSync(path.join(root, baseRel()), { force: true });
+  if (st === "absent") return;
+  try {
+    if (T.proofNeeded() && queue.keptOutOfGit(root) && queue.authenticBase(root, home) !== null && queue.writeBaseFile(root, { version: VERSION, base: null, pages: {}, cleared: true }, home)) return;
+  } catch {
+    // removed below
+  }
+  fs.rmSync(path.join(root, baseRel()), { force: true });
 }
 
 // After a kept answer: its base, when the call went over a held one, and the held pages as the
 // storage took them, still marked as a seed's when they were and the change kept no desk.md of
 // this seat. A kept answer that changed nothing (no base) leaves what is held as it is; one made
 // over no held base, or whose base this link does not read, holds the pages it took, and no base.
-function afterKept(root, before, kept, keptPaths) {
+function afterKept(root, before, kept, keptPaths, home) {
   if (!kept || typeof kept !== "object") return false;
   if (kept.base === null && kept.changes === 0) return false;
   const pages = { ...(before ? before.pages : {}) };
@@ -142,8 +163,8 @@ function afterKept(root, before, kept, keptPaths) {
   const next = before && isBase(before.base) && isBase(kept.base) ? kept.base : null;
   const desk = /^seats\/[0-9]{1,12}\/celorus\/desk\.md$/u;
   const seeding = Boolean(before && before.seeding) && next !== null && !Object.keys(pages).some((rel) => desk.test(rel));
-  if (hold(root, next, pages, { seeding, common: before ? before.common : null })) return next !== null;
-  clear(root);
+  if (hold(root, next, pages, { seeding, common: before ? before.common : null, home })) return next !== null;
+  clear(root, home);
   return false;
 }
 
