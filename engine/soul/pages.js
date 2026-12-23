@@ -68,14 +68,14 @@ function pageOf(rel, fields, body) {
 // shipped soul, byte for byte, as its body. `generatedBy` is `celorus-plugin <version> <tool>`.
 function soulCopy(generatedBy) {
   const fields = { type: "soul", title: "Soul" };
-  for (const key of MANNER_KEYS) fields[key] = null;
+  for (const key of MANNER_KEYS) if (key !== "connect") fields[key] = null; // added later: written once it is set
   fields.generated_by = generatedBy;
   const page = pageOf(SOUL_PAGE, fields, shippedSoul());
   if (page.refused) throw new Error(page.refused);
   return page.text;
 }
 
-// A seat's manner page: its four values, the four before the last change, and its stamp; the
+// A seat's manner page: its values, the ones before the last change, and its stamp; the
 // desk's footer line under the body, when the desk asks for one.
 function mannerPage(seat, values, previous, generatedBy, footer) {
   const fields = { type: "manner", title: `Manner for ${seat}`, for_seat: `[[${seat}]]` };

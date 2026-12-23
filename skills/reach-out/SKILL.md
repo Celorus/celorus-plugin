@@ -56,6 +56,9 @@ A sentence a tool supplies is said as it was served. A company or a person our d
   by `page`. A path is never read aloud. If the harness cannot show a file, say the `page` in
   one line.
 
+For a lead Celorus gave this seat, read our brief on them and put them on the desk first, as
+`../day-open/todays-leads.md` says.
+
 ## The reach-out card
 
 1. Know the seat, as its handle, and the family, as its page name. Find the seat as `day-open`

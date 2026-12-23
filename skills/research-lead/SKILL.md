@@ -129,6 +129,8 @@ never part of this ask.
   refused for want of authorization, or is unreadable twice, ask then, before the pack and
   before the web register.
 - **Data comes back.** Never ask. A session that reads our data is never asked to sign in.
+- **It says the account has no access to our data.** Never ask: do as *When this session is not
+  signed in to our data* below opens.
 
 The ask is one message on its own, with one question, and it ends on the choice. When the seller
 must also be asked which person a shared name means, this ask comes first and that question after
@@ -213,6 +215,10 @@ The person asking sells, and the lead is someone they may sell to. Read every as
   before anything is asked.
 
 ## Step 1: what the desk already holds (`yours`)
+
+For a lead Celorus gave this seat, first read our own brief on them and put them on the desk, as
+`../day-open/todays-leads.md` says. Give what the brief already answers, and only then offer a paid
+research pack, saying what it would add.
 
 Read the existing page if there is one, the queue row, the CRM export's row for this name
 in `celorus/crm/` (name, employer, stage, owner, last touch; nothing else), and
@@ -757,6 +763,10 @@ On a seat's graph, none of the following is written: not the research row, not t
   as it came: never a count of your own.
 
 ## When this session is not signed in to our data
+
+When a `celorus-data` answer says "This account has no access to Celorus's data.", say that
+sentence once. Never ask for a sign-in then, and never say what our data holds. Go on with the
+web alone.
 
 The ask in *Before anything runs: our data's sign-in* above is the only thing said about it, once,
 before the research. Never say what our data holds, has or lacks: no count, no figure, no URL, on

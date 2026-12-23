@@ -26,7 +26,9 @@ done.
 6. The seat must be known before anything is written.
 
 These hold over every section of this skill. Where a section below seems to ask for something
-they forbid, they win.
+they forbid, they win. Today's leads never stop the day: a `desk_pull` that is missing, asks for a
+sign-in or answers without leads is not a tool that cannot run. `todays-leads.md` says what to say
+then, and the rest of the day goes on.
 
 ## Words a person reads
 
@@ -64,18 +66,25 @@ A sentence a tool supplies is said as it was served. A company or a person our d
 - A tool that refuses says what is wrong and what the valid values are. Read the refusal,
   correct the call and try again. Never work around a refusal, never invent a value it did not
   list, and never write the change some other way.
-- `desk_count` with `count` `new_supplied` answers the new names on a supplied list, each list
-  with its newest date: say its answer as it came. No desk tool yet counts the follow-ups due
+- `desk_pull`, on the connection to our data, answers today's leads: `todays-leads.md` says how.
+- `desk_count` with `count` `new_supplied` answers the new names on a list the desk
+  itself was given, each list with its newest date: say its answer as it came. No desk tool yet counts the follow-ups due
   or the day's events for a desk without family pages. Until one does, name those rows in
   words and give no number for them: never count them yourself.
 
 ## Find the desk
 
+Ask the desk tools, never the computer: call `check_desk` once, before anything else (load it
+first when it is listed by its name only), and keep its answer for the rest of this run. When it
+answers that no desk was found, or that there is no desk at the folder this chat is open in, go by
+*When there is no desk* below. Run no command and open no folder to look further. Where the desk
+tools are not there or cannot start, look with one command at most, for a folder `celorus` here or
+in a folder above.
+
 The desk folder is the one named by `CELORUS_DESK`, or else the first folder found by
 walking up from the working directory that holds a `celorus` entry of any kind: the walk
 never passes that folder to reach a desk above, a folder whose entry is not a plain desk is
-refused or named by the tools, and only when no such folder exists is there no desk. If neither
-exists, say in one line that there is no desk here, offer `install-desk`, and stop.
+refused or named by the tools, and only when no such folder exists is there no desk.
 
 If the desk folder's own name ends as the copy the conversion leaves of a desk does, that is
 `-before-convert-` and a date written year, month, day with hyphens (then perhaps a hyphen and a
@@ -115,13 +124,30 @@ is ready. Say "update my desk" to see what changes first." Never update from day
 seat's graph, skip this check and say nothing of it: the desk server does not keep an update
 there for now, and the board is the overnight's.
 
+### When there is no desk
+
+The day still opens, with the leads. Do only this, then stop; write nothing.
+
+1. Read today's leads as `todays-leads.md` says under *Read today's leads*, and show them. One of
+   them can be opened the same way.
+2. Then offer the desk in one line: "I can keep your calls and notes too. Say: Milan, set up my
+   desk."
+
+- **No `desk_pull` here, or it asks for a sign-in:** open the sign-in as `todays-leads.md` says, say
+  in one line what to click, and stop there.
+- **The answer is that this account has no access:** say "This account has no access to Celorus's
+  data." once. Say nothing of another account or of signing in again. Then offer two things that
+  work without it: the desk, in the line above, and a person or a company looked up on the web.
+
 ## What you read
 
 1. The most recent board in `celorus/today/`, for where the day left off.
 2. `celorus/queues/follow-ups.md`: rows whose state is `due` and whose `by` date is today
    or earlier, both what we owe (`owed_by` `us`) and what is owed to us (`them`).
-3. `celorus/queues/supplied.md`: rows whose state is `new`. `celorus/queues/book.md`: rows
-   dated since the last board.
+3. Today's leads, from the connection to our data, as `todays-leads.md` beside this file says. Show
+   each with its reason, in the order it came, after the follow-ups due.
+   `celorus/queues/supplied.md`: rows whose state is `new`, for names the desk itself was given, never
+   as today's leads. `celorus/queues/book.md`: rows dated since the last board.
 4. `celorus/signals/inbox/`: any file. It is empty until server-pushed signals land; when
    it is empty, say nothing about it.
 5. The mailbox, through the harness's mail connector when one exists: for the accounts
@@ -229,6 +255,9 @@ When the table's row for the role has `·` as its `connector` and `still to conn
 "update my desk" to note that." It follows no other case: not a role with no row, not a desk
 with no systems table, and never a row recorded `none on this desk`.
 
+Both sentences are for the board page. In the chat, say neither: *The closing line* below is
+what the person hears.
+
 So every source is in the state that fits it, and in no other: read; none on this desk; or
 present but unreadable, with the reason. The board's `## Sources` block (below) names the
 calendar, mail, the CRM and chat on every board, each in its state: absence is said, never left
@@ -319,12 +348,6 @@ Every line under "Moved overnight", "Due today" and "On the clock" is the desk's
 knowledge and carries the register label `yours` with the date. A reply is a fact about
 the desk's mailbox, not about the subject.
 
-On a seat's graph, the desk head's board can also carry the pool lines: what the night's
-placement found for each persona of the firm's ideal client profile, a full tray, a draft of
-the profile waiting, or the day names were last placed. Only the overnight writes them. Show
-each line as it came. Never write a pool line on any other desk or change its words, and
-never name a persona in any other way than the line does.
-
 Then:
 
 On a seat's graph, this skill changes nothing by hand: it marks no follow-up `replied`, writes no day row in `desk-log.md` and no line in `log.md`, since a page changed by hand stops the next pull. It names each reply in the chat instead, and says the desk keeps it when a desk tool does. On any other desk:
@@ -347,6 +370,25 @@ On a seat's graph, this skill changes nothing by hand: it marks no follow-up `re
   desk tools write them, with `<time>` as two-digit `HH:MM`:
   `* <time> · <handle> · day-open · wrote today/<date>.md · yours`.
 
+## The closing line
+
+When this run made the day's board, end the chat with a line on the person's own mail and
+calendar. Name whichever of them this session holds no admitted tool for. Say nothing with both
+there, with the row of what is missing in the state for none, on a board made earlier in the
+day, or when `read_soul` gives this seat's `connect` as `never`. The line gives the link of the app
+this session runs in:
+
+"Your mail and calendar are not connected yet. Connect them here: https://claude.ai/customize/connectors.
+If you do not want this, say no, and I will not ask again."
+
+In ChatGPT or Codex the link is https://chatgpt.com/plugins, and the words are the same. In any
+other app, say "in this app's own connectors" in place of the link. With only the mail or only
+the calendar missing, name it alone.
+
+On a no, call `soul_feedback` through `make`, for this seat, with `change` as its `key` `connect`
+and its `value` `never`, and say you will not ask again. When that is refused, say only "I'll leave
+it for today." If they later ask for it, `ask` turns it back on.
+
 ## The sample morning
 
 A desk set up on a person's own may hold a made-up sample morning, `celorus/.sample/morning.md`,
@@ -362,8 +404,8 @@ of a lead they know. When an older board is there, say nothing of the sample.
 ## A desk with no leads
 
 A desk has no leads when the supplied, follow-ups and book queues, read where this skill reads
-them, hold no row, and no lead's page sits under `people/`, `families/` or `firms/`. On such a
-desk, after the board, and after the sample morning when it is shown, say these lines as they are,
+them, hold no row, and no lead's page sits under `people/`, `families/` or `firms/`, and the connection to our data gave no
+lead today. On such a desk, after the board, and after the sample morning when it is shown, say these lines as they are,
 and nowhere else in the reply:
 
 - "Your desk has no leads yet. To start:"

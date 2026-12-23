@@ -34,7 +34,7 @@ function failure(id, code, message) {
   return { jsonrpc: "2.0", id, error: { code, message } };
 }
 
-function createHandler({ tools, name, version, log = () => {} }) {
+function createHandler({ tools, name, version, startWords = () => null, log = () => {} }) {
   const listed = tools.map(({ name: toolName, description, inputSchema }) => ({
     name: toolName,
     description,
@@ -86,10 +86,12 @@ function createHandler({ tools, name, version, log = () => {} }) {
     switch (message.method) {
       case "initialize": {
         const asked = params.protocolVersion;
+        const instructions = startWords();
         return reply(id, {
           protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name, version },
+          ...(instructions === null ? {} : { instructions }),
         });
       }
       case "ping":

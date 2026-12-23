@@ -9,7 +9,7 @@ require("./lib/guard.js").install();
 // stderr. It reads and writes only the desk folder it is given, and holds no sign-in.
 
 const { createHandler, PARSE_ERROR, failure } = require("./lib/mcp.js");
-const { TOOLS } = require("./lib/tools.js");
+const { TOOLS, startWords } = require("./lib/tools.js");
 const { pluginVersion } = require("./lib/version.js");
 const { namesUnsent } = require("./check/rules.js");
 const { readDesk } = require("./lib/desk.js");
@@ -42,6 +42,7 @@ const { handle } = createHandler({
   tools: TOOLS,
   name: "celorus-desk",
   version: pluginVersion(),
+  startWords,
   log: (line) => process.stderr.write(`celorus-desk: ${line}\n`),
 });
 

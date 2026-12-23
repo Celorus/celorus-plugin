@@ -1,0 +1,18 @@
+#!/bin/sh
+# The guard gave no answer (Node.js is missing, too old to start it, or it stopped), so nobody read
+# this call. With a Celorus desk open here, or one named by CELORUS_DESK, the call is refused; with
+# none it is the person's own connector and goes through, as the guard itself lets it
+# (engine/live/shapes.js deskOf). The walk is the engine's (lib/desk.js findDesk): the first folder
+# up from the working folder with a `celorus` entry of any kind, the top one not looked at. A walk
+# too long or too slow to end is refused.
+if [ -z "${CELORUS_DESK:-}" ]; then
+    d=$PWD WALK_STEPS=64
+    while [ ! -e "$d/celorus" ] && [ ! -L "$d/celorus" ] && [ -x "$d" ]; do
+        d=${d%/*}
+        [ -n "$d" ] || exit 0
+        WALK_STEPS=$((WALK_STEPS - 1))
+        [ "$WALK_STEPS" -gt 0 ] && [ "${SECONDS:-0}" -lt 3 ] || break
+    done
+fi
+printf '%s\n' 'Your desk could not check this call, so nothing was called. Try once more. If it happens again, Node.js may be missing or too old on this computer: say "install Node.js" and I can set it up.' >&2
+exit 2

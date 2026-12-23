@@ -151,24 +151,27 @@ function deskMd(celorus, done, { parts = false } = {}) {
   );
 }
 
-// The handles of the seat pages in `folder` (seats/, under the celorus folder) whose header says
-// `type: seat`, sorted. A file whose name is not a handle is never a seat, whatever its header says.
-function seatPages(celorus, folder = "seats") {
+// The names of the pages in `folder` (under the celorus folder), without their .md.
+function pagesIn(celorus, folder) {
+  const dir = path.join(celorus, ...folder.split("/"));
   let names;
   try {
-    names = fs.readdirSync(path.join(celorus, ...folder.split("/")));
+    names = fs.readdirSync(dir);
   } catch {
     return [];
   }
-  return names
-    .filter((name) => name.endsWith(".md") && HANDLE.test(name.slice(0, -3)))
-    .map((name) => name.slice(0, -3))
-    .filter((handle) => {
-      if (!isFile(path.join(celorus, ...folder.split("/"), `${handle}.md`))) return false;
-      const head = readPage(celorus, `${folder}/${handle}.md`).head;
-      return head !== null && typeof head === "object" && head.type === "seat";
-    })
-    .sort();
+  return names.filter((name) => name.endsWith(".md") && isFile(path.join(dir, name))).map((name) => name.slice(0, -3));
+}
+
+// The handles of the seat pages in `folder` (seats/, under the celorus folder) whose header says
+// `type: seat`, sorted. A file whose name is not a handle is never a seat, whatever its header says.
+function seatPages(celorus, folder = "seats") {
+  const isSeat = (handle) => {
+    if (!HANDLE.test(handle)) return false;
+    const head = readPage(celorus, `${folder}/${handle}.md`).head;
+    return head !== null && typeof head === "object" && head.type === "seat";
+  };
+  return pagesIn(celorus, folder).filter(isSeat).sort();
 }
 
 // The desk's seats, the ones it declares: each a seat page, seats/<handle>.md, whose header
@@ -492,6 +495,7 @@ module.exports = {
   seatHeld,
   firmSeats,
   entryAt,
+  pagesIn,
   heldAt,
   placedAt,
   isPage,

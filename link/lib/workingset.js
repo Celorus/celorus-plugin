@@ -11,7 +11,8 @@
 //   - log_action: desk-log.md. add_follow_up: queues/follow-ups.md and the conversation's page.
 //     assign_lead: queues/supplied.md. write_conversation: the day's conversations of that
 //     family on that channel. write_brief: the day's brief of that kind for that family.
-//     register_routine: scheduled.md.
+//     register_routine: scheduled.md. take_leads: every page in people/ (on a graph, its shared
+//     part's).
 // Six desk-wide tools send the desk's celorus/ folder, never the folder that holds it, which may
 // be a whole working repository: every plain file in celorus/ that is UTF-8 text, but nothing whose
 // path has a part that starts with a dot (.celorus/, .git/, a tool's settings, an editor's or
@@ -138,7 +139,7 @@ function rulePages(tool, args) {
     const stem = fill(one.name, args);
     if (stem !== null) series.push([one.folder, new RegExp(`^${stem}${one.numbered ? "(-[0-9]+)?" : ""}\\.md$`, "u")]);
   }
-  return { files, series };
+  return { files, series, folders: list(rule.folders) };
 }
 
 // Where a call reads and writes: one place for a desk, and on a seat's graph the seat's desk and,
@@ -199,7 +200,7 @@ function take(files, place, rel, notText) {
 }
 
 function narrow(places, tool, args) {
-  const { files: own, series } = rulePages(tool, args);
+  const { files: own, series, folders } = rulePages(tool, args);
   const wanted = new Map();
   const want = (place, rel) => wanted.set(place.prefix + rel, [place, rel]);
   for (const rel of [...LIST.base, ...own]) for (const [place, at] of candidates(places, rel)) want(place, at);
@@ -210,6 +211,10 @@ function narrow(places, tool, args) {
     for (const [place, at] of candidates(places, `${folder}/x`).map(([p, rel]) => [p, path.posix.dirname(rel)])) {
       for (const name of namesUnder(place.root, at)) if (pattern.test(name)) want(place, `${at}/${name}`);
     }
+  }
+  for (const folder of folders) {
+    const at = places[0].kind === "graph" ? `${DESK}/${GRAPH.parts[0]}/${folder}` : `${DESK}/${folder}`;
+    for (const name of namesUnder(places[0].root, at)) if (name.endsWith(".md") && !isDot(name)) want(places[0], `${at}/${name}`);
   }
   const common = places.find((place) => place.kind === "common");
   if (common) for (const sent of GRAPH.narrow_common) want(common, sent.slice(common.prefix.length));

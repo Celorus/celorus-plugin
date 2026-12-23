@@ -172,12 +172,15 @@ function loaded(desk) {
   );
 }
 
-// The manner keys (F3), and the closed list of words for the two that take one; `address` (what
-// the assistant calls the seat) and `language` are name forms, held to `formRefusalOf`.
-const MANNER_KEYS = Object.freeze(["brevity", "address", "explain", "language"]);
+// The manner keys (F3), and the closed list of words for the three that take one; `address` (what
+// the assistant calls the seat) and `language` are name forms, held to `formRefusalOf`. `connect`
+// is whether she still asks for the mail or calendar this person has not connected: on their no it
+// is `never` (day-open, "The closing line").
+const MANNER_KEYS = Object.freeze(["brevity", "address", "explain", "language", "connect"]);
 const MANNER_WORDS = Object.freeze({
   brevity: Object.freeze(["brief", "usual", "full"]),
   explain: Object.freeze(["less", "usual", "more"]),
+  connect: Object.freeze(["ask", "never"]),
 });
 
 // Where the desk's manner and each seat's are kept, under the desk's celorus folder (F4).
@@ -215,7 +218,7 @@ function mannerValue(key, value) {
   return said.length > 0 && formRefusalOf(said) === null ? said : null;
 }
 
-// The four manner values a page's header holds, each as the reader takes it (mannerValue), null
+// The manner values a page's header holds, each as the reader takes it (mannerValue), null
 // for a key it does not hold; all null for no header.
 function mannerHeld(head) {
   const mapping = head !== null && typeof head === "object" && !Array.isArray(head);

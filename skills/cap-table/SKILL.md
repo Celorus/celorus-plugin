@@ -454,6 +454,10 @@ different claim about the source.
 
 ## When this session is not signed in to our data
 
+When a `celorus-data` answer says "This account has no access to Celorus's data.", say that
+sentence once. Never ask for a sign-in then, and never say what our data holds. Stop there, and
+offer to research it on the web instead.
+
 **A listed tool is not a sign-in.** The `celorus-data` tools can all be
 listed, and the panel can report the server connected, while the account behind
 them is not authorized: a sign-in that has aged out leaves every tool in place and

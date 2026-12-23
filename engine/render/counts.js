@@ -783,6 +783,7 @@ function readSuppliedLeads(desk) {
       lead,
       row: r,
       at: key[1],
+      given: named.has(lead),
       seat: named.has(lead) ? named.get(lead).seat : seatSet.has(owner) ? owner : null,
       list: clean(r.list),
       date: asDateOrNull(r.date),
@@ -1706,6 +1707,13 @@ function seatLeads(desk, seat) {
   return [...suppliedLeads(desk).values()].filter((lead) => effectiveOwner(desk, lead.lead) === seat);
 }
 
+// Whether only the old nightly placement put the lead on the list: no row names a seat and no one
+// handed it on. Today's leads are read from the connection, so no count says such a row; a lead a
+// person gave to a seat is still that seat's.
+function placedOnly(desk, lead) {
+  return lead.list === PLACED_LIST && !lead.given && !latestHandOvers(desk.deskLog, seats(desk)).has(lead.lead);
+}
+
 // new_supplied: the seat's supplied leads not yet worked, as one number and one per list; each list
 // carries its id and the newest date among the leads counted on it. A lead is not yet worked when
 // its latest row is in NOT_WORKED_STATES and the desk log holds no worked line for it (round 3,
@@ -1713,7 +1721,7 @@ function seatLeads(desk, seat) {
 function newSupplied(desk, st, seat) {
   anySeat(desk, seat);
   const rows = seatLeads(desk, seat)
-    .filter((lead) => NOT_WORKED_STATES.has(lead.state) && !lead.worked)
+    .filter((lead) => NOT_WORKED_STATES.has(lead.state) && !lead.worked && !placedOnly(desk, lead))
     .map((lead) => ({ lead: lead.lead, list: lead.list, date: lead.date }));
   const lists = new Map();
   for (const r of rows) {
@@ -1802,7 +1810,7 @@ function suppliedAlreadyYours(desk, st, seat) {
   const found = crmExport(desk.root, desk.crm);
   if (!found.available) return { available: false, reason: found.reason };
   const held = deskHolds(desk, found.names);
-  const asked = seatLeads(desk, seat).filter((lead) => ASKED_STATES.has(lead.state));
+  const asked = seatLeads(desk, seat).filter((lead) => ASKED_STATES.has(lead.state) && !placedOnly(desk, lead));
   const rows = [];
   for (const { lead, list } of asked) {
     const matched = held(lead);
@@ -2158,7 +2166,7 @@ function callsForToday(desk, st, seat, day) {
   };
   for (const lead of suppliedLeads(desk).values()) {
     const owner = effectiveOwner(desk, lead.lead);
-    if (!ASKED_STATES.has(lead.state) || (owner !== seat && owner !== null)) continue;
+    if (!ASKED_STATES.has(lead.state) || (owner !== seat && owner !== null) || placedOnly(desk, lead)) continue;
     const matched = held(lead.lead);
     if (matched.length) {
       alreadyYours.push({ lead: lead.lead, list: lead.list, matched, ...(owner === null ? { no_seat: true } : {}) });

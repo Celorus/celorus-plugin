@@ -153,11 +153,9 @@ and `reason`:
 is opened in. Tell the person to open their AI in the desk's folder: in the Claude desktop app, a
 new session in the Code tab with that folder chosen; in a terminal, go to that folder and start
 `claude` or `codex` there. Then tell them the first thing to ask there: "Open my day".
-In Codex, take the folder named by `pull`'s `desk` answer. If the path starts with `~`,
-replace `~` with the user's absolute home folder. This includes `~/` and `~\`.
-Use the resulting absolute path to the folder containing `celorus/index.md` and say:
-"Milan, open my day. Use `<full desk path>` as `desk`."
-Replace `<full desk path>` with the actual path so the person can copy the request into their new session.
+In Codex, the desk works only in a chat that has the desk's folder open: say "In the ChatGPT app,
+choose Codex, press Ctrl+O (on a Mac, Command+O), choose the folder, and start a new chat there."
+Never have them paste the folder's path into another chat: mail is checked only in the open folder.
 Nothing else is set up on this path, and `scaffold_desk` is never called. The reply still says
 the usage sentence before that first ask, as *Last step: the usage line* says.
 
@@ -335,19 +333,23 @@ newer than `plugin_version`, is told which version is running, and nothing more.
 This is the plugin's own version, not the desk's. "Update my desk" moves a desk to the newest
 desk model and says nothing of the plugin; the steps here move the plugin and touch no desk.
 
-A person on an older plugin version takes the update in the app. When **Update** is greyed out,
-or the plugin's menu has no **Update** at all, the app's copy of the marketplace is behind. Bring
-that copy up to date first, then select **Update**:
+A plugin added in the Claude app updates itself. In Claude Code, when **Update** is greyed out or
+missing, or a newer version hasn't arrived, the app's copy of the marketplace is behind. Say "I can
+update the Celorus plugin for you. Shall I?" and on a yes run both yourself, never asking the person
+to type them:
 
-1. Pull the marketplace folder. On Windows, in PowerShell:
-   `git -C "$env:USERPROFILE\.claude\plugins\marketplaces\celorus" pull`. On a Mac or Linux:
-   `git -C ~/.claude/plugins/marketplaces/celorus pull`.
-2. Select **Update** on the Celorus plugin in the plugin list.
+1. `claude plugin marketplace update celorus`
+2. `claude plugin update celorus@celorus`
 
-Removing the plugin and installing it again is not the way: it installs the same older copy, so
-the version does not move. A fresh install on a computer with no earlier copy needs none of this.
-Say these steps as they are, and run nothing for the person: the pull changes a folder outside
-the desk, so it is theirs to run.
+Where `claude` is not a known command, run the program that `CLAUDE_CODE_EXECPATH` names in its place.
+Where the first one fails, as it can with no git, run `claude plugin marketplace remove celorus`, then
+`claude plugin marketplace add https://app.celorus.com/milan.json`, then `claude plugin install celorus@celorus`.
+Then ask them to restart the app.
+
+Uninstalling the plugin alone and installing it again does not move the version: the same older
+copy comes back until the marketplace is updated, or removed and added again as above. A fresh
+install on a computer with no earlier copy needs none of this.
+With no yes, run nothing.
 
 ## Update mode: "update my desk"
 
@@ -368,8 +370,7 @@ From `scaffold_desk`'s answer, never from a count of your own:
 - Each role in `none_on_this_desk`, on its own line, as the desk has none of it: for the CRM,
   "no CRM on this desk". Never say it among what is still to connect.
 - What to ask first, on a line of its own, in these words: "Ask this first: Milan, open my day".
-  In Codex, use the full folder path passed as `desk` to the successful `scaffold_desk` call
-  and give the same copyable request as in *When the desk is on this computer*.
+  In Codex, first say how to open the desk's folder, as *When the desk is on this computer* does.
   Then one line: on this desk's first day it shows a made-up sample morning, so they see how a
   day looks before their own leads are on it.
 - The usage sentence, on a line of its own, as *Last step: the usage line* says, picked by what

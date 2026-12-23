@@ -87,6 +87,18 @@ function deskFromEnv(named, writes) {
   return findDesk({ start: null, env: { CELORUS_DESK: named }, writes });
 }
 
+// What a chat is told as this server starts, where the app says nothing of the working folder and may
+// run no start hook (Codex on Windows): which folder to name as the desk, and how Milan speaks
+// (soul/default.js). Null anywhere else: the start hook says it.
+function startWords({ cwd = process.cwd() } = {}) {
+  if (workingFolder(cwd) !== null) return null;
+  return (
+    "Give the full path of the folder this chat is open in as `desk` to every desk tool.\n\n" +
+    `When the person calls Milan, or asks about Celorus, leads, the desk or selling, speak to them as ` +
+    `this says. In any other chat, work as you always do and never bring Milan up.\n\n${require("../soul/default.js").shippedSoul()}`
+  );
+}
+
 // The desk a tool works on: the one named, or the one found from where the work started.
 // `writes` says the tool writes on it (for a recorded check, only when asked to record): a live
 // link to a folder with no readable index.md is then refused in the linked-root words.
@@ -608,6 +620,7 @@ const WRITERS = new Set([
   "write_brief",
   // W2-2 minimal: the record card on a firm page writes the page and log.md
   "write_firm_card",
+  "take_leads",
   "scaffold_desk",
   "overnight_reconcile",
   "write_board",
@@ -667,6 +680,7 @@ const GRAPH_TAUGHT = new Set([
   // W2-2 minimal: the firm page in its kind's part, never from-my-team, for the graph's
   // own seat (writers.js writeFirmCard: placed, heldSeat); pinned by desk_engine/firm_card.test.js
   "write_firm_card",
+  "take_leads",
   "merge_pages",
   "undo_merge",
   "soul_feedback",
@@ -829,4 +843,4 @@ function deskNamed(named, { cwd = process.cwd(), env = process.env } = {}) {
   return envDesk(env, workingFolder(cwd));
 }
 
-module.exports = { TOOLS, WRITERS, READERS, GRAPH_TAUGHT, GRAPH_KEPT, widen, findTool, deskFor, deskNamed, onlyArguments, linksUnknown };
+module.exports = { TOOLS, WRITERS, READERS, GRAPH_TAUGHT, GRAPH_KEPT, widen, findTool, deskFor, deskNamed, startWords, onlyArguments, linksUnknown };

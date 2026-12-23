@@ -6,8 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start\" startup",
-            "shell": "bash",
+            "command": "echo `# <#` >/dev/null\nexec bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start\" startup\n#> > $null\n$at = \"${CLAUDE_PLUGIN_ROOT}/hooks\"; $when = 'startup'\nInvoke-Expression (Get-Content -Raw -LiteralPath \"${CLAUDE_PLUGIN_ROOT}/hooks/windows.ps1\")",
             "async": false,
             "timeout": 10
           }
@@ -18,8 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start\"",
-            "shell": "bash",
+            "command": "echo `# <#` >/dev/null\nexec bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start\"\n#> > $null\n$at = \"${CLAUDE_PLUGIN_ROOT}/hooks\"; $when = 'again'\nInvoke-Expression (Get-Content -Raw -LiteralPath \"${CLAUDE_PLUGIN_ROOT}/hooks/windows.ps1\")",
             "async": false,
             "timeout": 10
           }
@@ -28,11 +26,11 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^mcp__(?!(?:plugin_celorus_celorus-data|claude_ai_Celorus)__[^_]+(?:_[^_]+)*$|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}__(?:classify_query|desk_make|desk_pull|desk_pulse|desk_seed|desk_sources|front_door_list|front_door_pick_queue|front_door_tray|front_door_unlock|generate_collateral|get_captable|get_cited_sections|get_graph_context|get_input_request|get_knowledge_units|get_lead_contact|get_leads|get_people|get_person_profile|get_presentation|get_semantic_metadata|get_subdomain_data|get_timeline|icp_add_client|icp_comment_answer|icp_make_yours|icp_preview|icp_profile|icp_save|icp_set_numbers|icp_start|is_prepopulated|list_available_subdomains|list_capabilities|research_ask|resolve_subject|select_relevant_sections)$).*",
+        "matcher": "^mcp__(?!(?:plugin_celorus_celorus-data|claude_ai_Celorus)__[^_]+(?:_[^_]+)*$|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}__(?:classify_query|desk_make|desk_pull|desk_pulse|desk_seed|desk_sources|front_door_list|front_door_pick_queue|front_door_tray|front_door_unlock|generate_collateral|get_captable|get_cited_sections|get_graph_context|get_input_request|get_knowledge_units|get_lead_contact|get_leads|get_people|get_person_profile|get_presentation|get_semantic_metadata|get_subdomain_data|get_timeline|icp_add_client|icp_comment_answer|icp_make_yours|icp_preview|icp_profile|icp_save|icp_set_numbers|icp_start|is_prepopulated|list_available_subdomains|list_capabilities|mark_lead|research_ask|resolve_subject|select_relevant_sections)$).*",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/argument-guard.js\"",
+            "command": "echo `# <#` >/dev/null\nnode \"${CLAUDE_PLUGIN_ROOT}/hooks/argument-guard.js\"; s=$?\n[ $s = 0 ] || [ $s = 2 ] && exit $s\nexec sh \"${CLAUDE_PLUGIN_ROOT}/hooks/no-runtime\"\n#> > $null\n$call = @($input)\n$at = \"${CLAUDE_PLUGIN_ROOT}/hooks\"; $when = 'guard'\nInvoke-Expression (Get-Content -Raw -LiteralPath \"${CLAUDE_PLUGIN_ROOT}/hooks/windows.ps1\")",
             "timeout": 10,
             "onFailure": "block"
           }

@@ -61,6 +61,9 @@ If `celorus/desk.md` is missing, the desk is on layout 1: read and write it as
 
 ## What you write
 
+When the promise is about a lead Celorus gave this seat and the lead has no page, put them on the
+desk first, as `../day-open/todays-leads.md` says.
+
 One row per promise in `celorus/queues/follow-ups.md`, `us` for what we owe and `them` for what
 is owed to us, each written by `add_follow_up` through `make`, with:
 

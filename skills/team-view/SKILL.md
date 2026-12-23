@@ -75,9 +75,12 @@ until it is known. This view is the desk head's: the seat is the desk head, foun
    desk head, say so in one line, "Only the desk head hands out leads, and this seat is not the
    desk head.", write nothing, and stop.
 2. Through `make`, `assign_lead(at=<now, with its offset>, by_seat=<the handle of the seat that asked>, family=<the family's page name>, to_seat=<the seat's handle>, list_name=<the lead's list>)`.
+   A lead Celorus gave this seat that has no page goes on the desk before that, as
+   `../day-open/todays-leads.md` says.
    The lead's list is the one its row already names: for a name the board lists as new on a
-   list ("New names on list icp-record ..."), that list, as it is written there; for a family
-   the team view shows as unassigned with a signal, `new signals`. Never put a lead that came
+   list ("New names on list L2 ..."), that list, as it is written there; for a family
+   the team view shows as unassigned with a signal, `new signals`; for a lead just put on the
+   desk from today's leads, which has no row, `Celorus leads`. Never put a lead that came
    on a list under another list's name.
    The assignment is recorded under the seat that asked, never under another seat's handle.
 3. `desk_sync(...)`, as "Save to the desk's history" says.

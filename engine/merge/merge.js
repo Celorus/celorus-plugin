@@ -193,7 +193,19 @@ function joinedHead(a, aText, b, bText) {
     if (V.truthy(name) && !sameValue(name, get(aHead, "title")) && !inList(aliases, name)) aliases.push(name);
   }
   if (!sameList(aliases, own)) changed.set("aliases", aliases);
+  // Two leads, each known by its header's `lead` or by the `lead_id` the old nightly placement gave:
+  // the kept page's `lead` names both, its own first, so each is found here and asked for by name.
+  const { leadPageName } = require("../render/counts.js");
+  const leadsOf = (head) => {
+    const id = get(head, "lead_id");
+    const listed = Array.isArray(get(head, "lead")) ? head.lead : [];
+    return [...listed, ...(id ? [leadPageName(String(id))] : [])];
+  };
+  const mine = leadsOf(aHead);
+  const joins = mine.length > 0 && leadsOf(bHead).some((lead) => !mine.includes(lead));
+  if (joins) changed.set("lead", [...new Set([...mine, ...leadsOf(bHead)])]);
   for (const [key, value] of Object.entries(bHead)) {
+    if (joins && (key === "lead" || (key === "lead_id" && has(aHead, key)))) continue;
     if (SKIP.includes(key)) {
       if (CARRY.includes(key) && !isEmpty(value) && !sameValue(value, get(aHead, key))) {
         differs.push(`- ${key}: ${plainValue(value)}`);
@@ -865,7 +877,9 @@ function linksRead(text) {
 // outside the desk's own furniture, read after the repoint off `texts` (the pages the merge
 // writes, the page it removes as "") and the desk (every other page): each link the repoint's
 // own reading (linksRead) still reads as naming `merged`, and each line, fenced blocks left out,
-// that still holds its bare file name (a queue row or a log row keyed by it).
+// that still holds its bare file name (a queue row or a log row keyed by it). A page header's `lead`
+// is left out: it names the leads the page stands for, by design, and a page that lost one would be
+// made again (write/writers.js takeLeads).
 function stillNamed(root, rels, merged, texts = {}) {
   const found = [];
   const edge = edges(merged);
@@ -880,8 +894,11 @@ function stillNamed(root, rels, merged, texts = {}) {
     // (check/text.js sectionWords): its later lines are never left out.
     const [outside, open] = readOutsideFences(body);
     const read = text.slice(0, text.length - body.length) + (open ? body : outside);
+    const head = V.splitLines(text.slice(0, text.length - body.length)).length;
+    let key = null;
     V.splitLines(read).forEach((line, i) => {
-      if (edge.test(line)) lines.add(i + 1);
+      if (i < head && KEY.test(line)) key = KEY.exec(line).groups.key;
+      if (edge.test(line) && !(i < head && key === "lead")) lines.add(i + 1);
     });
     if (!lines.size) continue;
     // The path is said as the answers say one (pathsSaid) before the line is added, so a path

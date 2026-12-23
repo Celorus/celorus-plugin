@@ -70,6 +70,8 @@ A sentence a tool supplies is said as it was served. A company or a person our d
 - **Asked to set up this workspace, and no desk here** (no `celorus/index.md` found by walking
   up from the working directory, and `CELORUS_DESK` unset): use `install-desk`.
 - **Asked to open the day on a desk where it is still unopened**: use `day-open`.
+- **Asked about a lead Celorus gave them, or to add today's leads to the desk**: do it as
+  `../day-open/todays-leads.md` says.
 - **They named a company or a person**: "what do you have on <company>?" gets that company's
   research, from `research-lead`, never a menu of reports. The record door takes it if
   the ask is a report or a figure; `research-lead` if the ask is to research them: "who is this", "research <name>",
@@ -235,6 +237,10 @@ report skill, is the only path. If a tool is **unavailable** or errors, say so a
 hand-built one is not.
 
 ## When this session is not signed in to our data
+
+When a `celorus-data` answer says "This account has no access to Celorus's data.", say that
+sentence once. Never ask for a sign-in then, and never say what our data holds. Stop there, and
+offer to research it on the web instead.
 
 **A listed tool is not a sign-in.** The `celorus-data` tools can all be
 listed, and the panel can report the server connected, while the account behind

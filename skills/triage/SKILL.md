@@ -85,7 +85,11 @@ If `celorus/desk.md` is missing, the desk is on layout 1: read and write it as
 
 ## What you read
 
-- `celorus/queues/supplied.md`: rows in state `new`, `researched` or `contacted`.
+- Today's leads, from the connection to our data, as `../day-open/todays-leads.md` says: they come
+  after the follow-ups and replies due, in the order they came, each with its `why_now`.
+- `celorus/queues/supplied.md`: rows in state `new`, `researched` or `contacted`. On a seat's graph,
+  leave out a row an old nightly run made, its `list` `icp-record` and its `seat` `·`, unless the
+  tool's answer holds it.
 - `celorus/queues/follow-ups.md`: rows in state `due` (by today or earlier) or `replied`.
 - `celorus/queues/book.md`: rows dated within the last week.
 - `celorus/today/<date>.md`: the first three blocks, as written by `day-open`; on a seat's
@@ -125,7 +129,7 @@ can be read, say that sentence as it came: the lead stays on the list.
 The order and the cut are the desk tool's. Call `desk_count` with `count` `calls_for_today`
 and the seat's handle as `seat`, and no `view`. It answers the day's calls under `today`, in
 order, the rows past the desk's cap under `later_today`, in order, and the handle-with-care
-rows under `handle_with_care`. Write `today` from the top as it came. Below it write
+rows under `handle_with_care`. Write `today` from the top as it came, then today's leads. Below them write
 `later_today`, under a line saying these rows are past the day's cap. Write
 `handle_with_care` last: these are the rows the desk itself has stopped (a never-say line names
 the lead, or the desk's person said so), each with its reason: no pitch, no draft, no opener, and
@@ -159,9 +163,9 @@ row's cells no longer line up with the list's columns, or the desk keeps no comm
 Write the row without them, and never supply a tag yourself.
 Inside each clock the tool puts follow-ups and replies ahead of the supplied names, the
 supplied names by tier from the top tier down, the untagged after them, and each tier by date;
-write the order as it came. The tags show on the desk head's day while a placed name is not
-yet given out. A seat it was given to sees them only where the list's row holds the lead's id
-and the lead's page has reached that seat's desk; elsewhere the seat sees the row without them.
+write the order as it came. A seat the lead was given to sees the tags only where the list's row
+holds the lead's id and the lead's page has reached that seat's desk; elsewhere the seat sees the
+row without them.
 
 Where `research_care` holds a line, say it as it came, beside the row's reason, with its web
 label, link and date, and say it comes from the pack's page, named by `research_care_page`. The
@@ -185,8 +189,8 @@ it) gets no pitch, no draft and no opener; a research care line on a row only sh
 
 When the tool answers no row under `today`, `later_today`, `handle_with_care` or `no_seat`, and the
 desk has no leads, say these lines as they are, in place of the list. The desk has no leads when
-the supplied, follow-ups and book queues, read where this skill reads them, hold no row, and no
-lead's page sits under `people/`, `families/` or `firms/`.
+the supplied, follow-ups and book queues, read where this skill reads them, hold no row, no
+lead's page sits under `people/`, `families/` or `firms/`, and the connection gave no lead today.
 
 - "No calls today: your desk has no leads yet. To start:"
 - "Draft your firm's profile: say "draft my firm's profile". Milan drafts the kinds of people

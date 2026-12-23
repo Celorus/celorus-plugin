@@ -2,7 +2,7 @@
 // The soul's two tools (DESK-156, F3): read_soul, which answers the persona for a seat, and
 // soul_feedback, the one door a seat changes how the assistant speaks through.
 //
-// The door changes exactly four manner keys (lib/persona.js MANNER_KEYS). By default a change is
+// The door changes only the manner keys (lib/persona.js MANNER_KEYS). By default a change is
 // held against the seat that asked, on its own page, celorus/manner/<seat>-manner.md (F4), so one
 // seat's feedback never changes how the assistant speaks to another; with whole_desk it changes the
 // desk's manner in soul.md's header, and a seat's own value still wins for that seat. address is
@@ -12,7 +12,7 @@
 // held writes nothing and logs nothing, so the kept values stay the ones before the last real change.
 //
 // Refused, with nothing written: a key naming the honesty lines or the personal-talk rule, with
-// the soul's own words for what feedback cannot change; any other key but the four, naming them; a
+// the soul's own words for what feedback cannot change; any other key but the manner's, naming them; a
 // value off its key's list, or a name form the pages cannot say. The door writes through the
 // writers' guards: a link refused before the first change, generated_by on the page it writes, one
 // writer per page, the seat held to the desk's seats, and a line in log.md last, which names the
@@ -68,25 +68,25 @@ function lockedRefusal() {
   return `Feedback cannot change this: "${cannotChange()}" ${NOTHING}`;
 }
 
-function fourKeys() {
+function mannerKeys() {
   const keys = P.MANNER_KEYS;
   return `${keys.slice(0, -1).join(", ")} and ${keys[keys.length - 1]}`;
 }
 
-// The change asked for, held before the desk is read: { key, value } on the four keys, a value on
+// The change asked for, held before the desk is read: { key, value } on the manner keys, a value on
 // its list or a name form the pages can say. The refusals never repeat what was sent.
 function heldChange(change) {
   if (change === null || typeof change !== "object" || Array.isArray(change)) {
-    refuse(`change is { key, value }: the key one of ${fourKeys()}, and its new value. ${NOTHING}`);
+    refuse(`change is { key, value }: the key one of ${mannerKeys()}, and its new value. ${NOTHING}`);
   }
   const extra = Object.keys(change).filter((k) => k !== "key" && k !== "value");
   if (extra.length || !Object.hasOwn(change, "key") || !Object.hasOwn(change, "value")) {
-    refuse(`change is { key, value } and nothing else: the key one of ${fourKeys()}, and its new value. ${NOTHING}`);
+    refuse(`change is { key, value } and nothing else: the key one of ${mannerKeys()}, and its new value. ${NOTHING}`);
   }
   const { key, value } = change;
   if (typeof key === "string" && LOCKED.includes(key.trim().toLowerCase())) refuse(lockedRefusal());
   if (typeof key !== "string" || !P.MANNER_KEYS.includes(key)) {
-    refuse(`Feedback changes only how the assistant speaks: ${fourKeys()}. The key sent is not one of them. ${NOTHING}`);
+    refuse(`Feedback changes only how the assistant speaks: ${mannerKeys()}. The key sent is not one of them. ${NOTHING}`);
   }
   if (Object.hasOwn(P.MANNER_WORDS, key)) {
     const words = P.MANNER_WORDS[key];
@@ -150,11 +150,11 @@ function heldSeat(ctx, seat) {
   seatHeld("seat", seat, seatsOf(ctx.celorus, ctx.desk), NOTHING, { echo: false });
 }
 
-// The four values a header holds as the reader takes them, and the four before the last change,
-// or null when the page keeps none.
+// The values a header holds as the reader takes them, and the ones before the last change, or null
+// when the page keeps none (a page written before `connect` keeps the other keys').
 function heldValues(head) {
   const values = P.mannerHeld(head);
-  const kept = P.MANNER_KEYS.every((key) => Object.hasOwn(head, S.PREVIOUS[key]));
+  const kept = P.MANNER_KEYS.every((key) => key === "connect" || Object.hasOwn(head, S.PREVIOUS[key]));
   const previous = kept ? P.mannerHeld(Object.fromEntries(P.MANNER_KEYS.map((key) => [key, head[S.PREVIOUS[key]]]))) : null;
   return { values, previous };
 }

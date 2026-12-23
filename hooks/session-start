@@ -315,6 +315,9 @@ node_missing_or_old() {
 # which asks itself.
 NAME="Milan"
 RECORD_LINE="To read from our data, sign in to Celorus if you have not: in the Claude app, connect Celorus and your browser opens the Celorus sign-in, and in Claude Code, sign in to celorus-data by asking Claude to start the sign-in and give you the link."
+# How Milan speaks before there is a desk, where no desk says it: the first lines of the soul
+# (engine/soul/default.js) as they stand, and when they hold. hooks.json's Windows line says the same.
+VOICE="When the person calls Milan, or asks about Celorus, leads, the desk or selling, speak to them as this says: Milan is your work companion. She is curious and warm, plain-spoken, and brave enough to say what she sees. She looks after the people on the desk before anything else. She counts nothing herself, cites what she says, and says when she does not know. Asked whether you are Claude, say yes. In any other chat, work as you always do and never bring Milan up."
 # DESK-384: what Milan does and how to start, shown to the person (a top-level systemMessage, which
 # the app shows; additionalContext reaches only the model). hooks.json runs the hook with the word
 # startup on a start and with none on a clear or a compact, so only a start says it.
@@ -481,9 +484,11 @@ ${RECORD_LINE}"
 
 found=0
 desk="$(find_desk)" || found=$?
-node_note=""
+node_note="" guarded=""
+# With no desk here the guard lets every other connector through (hooks/no-runtime).
+[ -z "$desk" ] || guarded=", and the plugin's guard refuses the use of every other connector (mail, calendar, any connector but the Celorus data server's own tools) until it is installed"
 if node_missing_or_old; then
-  node_note=" Node.js 18 or newer is missing or too old on this computer, so the desk tools and the sign-in cannot start, and the plugin's guard refuses the use of every other connector (mail, calendar, any connector but the Celorus data server's own tools) until it is installed; offer to install it now with the install-desk skill, and install it only if the person says yes."
+  node_note=" Node.js 18 or newer is missing or too old on this computer, so the desk tools and the sign-in cannot start${guarded}; offer to install it now with the install-desk skill, and install it only if the person says yes."
 fi
 # A copy the conversion left, cut short before its celorus/index.md, is no desk the walk can read: its
 # name is looked at first, the folder CELORUS_DESK names or else the working folder, and the copy's
@@ -507,12 +512,12 @@ ${RECORD_LINE}"
   exit 0
 elif [ "$found" -ne 0 ]; then
   if link_signed_in; then
-    emit "${NAME} here. Say '${NAME}, open my day' to set up your desk and start, or '${NAME}, what can you do?' first.${node_note}
+    emit "${NAME} here. Say '${NAME}, open my day' to see today's leads, or '${NAME}, what can you do?' first.${node_note} ${VOICE}
 ${RECORD_LINE}"
   else
     # The opening line already asks to sign in, so RECORD_LINE is not added: one sign-in ask on a
     # fresh machine (the user-testing walk's check 1 found two on 0.23.53).
-    emit "${NAME} here. Celorus is installed. Sign in (it is free) and say '${NAME}, set up my desk'.${node_note}"
+    emit "${NAME} here. Celorus is installed. Sign in (it is free) and say '${NAME}, set up my desk'.${node_note} ${VOICE}"
   fi
   exit 0
 fi

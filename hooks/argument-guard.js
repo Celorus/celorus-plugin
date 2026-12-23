@@ -80,7 +80,8 @@ function main() {
   process.stdin.on("data", (chunk) => chunks.push(chunk));
   process.stdin.on("error", () => refuse("the call could not be read"));
   process.stdin.on("end", () => {
-    const { code, message, said } = run(Buffer.concat(chunks).toString("utf8"), {
+    // PowerShell puts a byte-order mark first on a computer set to UTF-8: decoding leaves it out
+    const { code, message, said } = run(new TextDecoder().decode(Buffer.concat(chunks)), {
       codex,
       skipEmptyFolder: WINDOWS,
       pauseMailReads: WINDOWS && WINDOWS_PAUSES_GMAIL_READS,
