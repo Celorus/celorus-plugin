@@ -4,7 +4,7 @@ description: >-
   Set up a Celorus desk: the workspace folder the workday skills read and write. Use
   when someone says "set up my desk", "install the desk", "create my Celorus workspace",
   "check my desk setup" or "refresh my desk setup", or when any workday skill finds no
-  desk. Two modes: a single seat (five minutes, with a free Celorus sign-in first) and a
+  desk. Two modes: a single seat (one answer, after a free Celorus sign-in) and a
   whole desk (the operator, from the desk's private bundle). Also checks a desk's setup, or
   updates a desk to the newest model when someone says "update my desk". Also says how to
   take a newer plugin version when Update is greyed out or missing. Also installs
@@ -35,7 +35,7 @@ Where a section below seems to ask for something they forbid, they win.
 1. Numbers and rows come only from a tool. The model writes sentences and never counts.
 2. A page is shown from the path the tool returns, never retyped.
 3. A refusal names its valid values. A tool that cannot run says so in one sentence, and the skill stops.
-4. Nothing is sent but the usage line to Celorus, when connected: which skill ran and how it ended. A mail stops at a draft.
+4. No mail, message or invite is sent: a mail stops at a draft. When connected, Celorus gets only what a step here asks of it: the pages and words of a change, a name to look up, and the copy of the desk for the person's own drive if they connected one.
 5. Every change ends in the desk's own history.
 6. The seat must be known before anything is written.
 
@@ -52,7 +52,7 @@ Where a section below seems to ask for something they forbid, they win.
 - **"update my desk"** moves a desk to the newest model, after a preview and one yes, and
   records `none on this desk` for a system the person says the firm has none of. It never deletes
   a page.
-- **On a seat's graph** (`celorus/desk.md` says `layout_version: 3`), the desk was made by its conversion or on the set-up page, and came to this computer by the link's `pull`, never by this skill: set nothing up and update nothing. In set-up and refresh mode the reply still says the usage sentence, as *Last step: the usage line* says. "Check my desk setup" there reads `celorus/desk.md` only, and says the rest is the desk server's.
+- **On a seat's graph** (`celorus/desk.md` says `layout_version: 3`), the desk was made by its conversion or on the set-up page, and came to this computer by the link's `pull`, never by this skill: set nothing up and update nothing. "Check my desk setup" there reads `celorus/desk.md` only, and says the rest is the desk server's.
 
 ## Where the desk lives: the one path convention
 
@@ -120,33 +120,43 @@ and `reason`:
     folder.
   - "The desk server could not be reached", or any other answer: say it as it came, and set
     nothing up. The same folder is named again later, never another.
-- `not_pulled` with `no_desk`, or with `not_connected` (the seat has no storage connected): in seat mode,
-  say in one line that the desk can live in their drive, made on the set-up page, and give the
-  page, https://app.celorus.com/dashboard/setup. Then ask one question: "Connect your drive
-  first, or set the desk up on this computer now?" When they answer connect first, say
-  "Connect it there, make your desk, then say 'set up my desk' again." and set nothing up on
-  this computer. When they answer this computer now, or say they have no drive, ask one
-  more question first: "Is there already a Celorus desk on this computer?" When they say yes,
-  say "Then open your AI in that desk's folder and say 'Milan, open my day' there. Nothing was
-  set up here." and set nothing up. When they say they are not sure, or answer anything
-  else, say "Then look for a folder with a Celorus desk in it first. If you find one, open your
-  AI there and say 'Milan, open my day'. If you do not, say 'set up my desk' again, and say no
-  when asked whether a desk is already on this computer. Nothing was set up here." and set
-  nothing up. When they say no, go on with the five seat questions, "Seat mode:
-  ask only what is missing" below; nothing more is asked about the set-up page. In desk mode, go on with
-  the steps below.
-- `not_pulled` with `not_basic`: the storage was not read, either because this seat's plan keeps
-  its desk on this computer, or because its account or firm is not active now. Say the answer's
-  words, then ask one question: was their desk made on the set-up page of their Celorus
-  dashboard? Only when they say no, go on with the questions below. When they say yes, or are not
-  sure, set nothing up, and send them to the dashboard, https://app.celorus.com/dashboard/setup.
+- `not_pulled` with `no_desk`: their drive may hold the copy of a desk from another computer. In
+  seat mode send the one message ("Seat mode", below); in desk mode ask only for the folder. When
+  they say they have a desk already and it is on this computer, say what `not_connected`, next, says
+  to that, and set nothing up. On a name, a yes or a folder, and when their desk is on another
+  computer or they are not sure, call `celorus-link`'s `save` before anything is made, with
+  `new_folder`, that folder's full path, and go by its answer:
+  - `brought`: say its words and the folder, and end as below.
+  - `none`: no desk is saved there. Make the desk at once in that folder, and never send the one
+    message twice; in desk mode, go on below. Only when they said they have a desk on another
+    computer, or are not sure, say instead: "Then nothing was set up here yet. Your drive is
+    connected, but no desk is saved there. Go to the other computer, update the Celorus plugin,
+    sign in with this same Celorus account, and say 'Milan, open my day'. Then say 'set up my desk'
+    here. If you would rather have a new desk, say so: the two won't be joined." and set nothing up;
+    only when they then choose a new desk, make it.
+  - "That folder already holds files": go by "The folder holds a desk already", below.
+  - Any other answer: say the words it gives for the person, and set nothing up.
+- `not_pulled` with `not_connected` (the seat has no storage connected): in seat mode, send the one
+  message ("Seat mode", below). When they say they have a desk already and it is on
+  this computer, say "Then open your AI in that desk's folder and say 'Milan, open my day' there.
+  Nothing was set up here." and set nothing up. When it is on another computer, or they are not
+  sure, say "Then nothing was set up here yet. Connect your drive on your
+  Celorus dashboard, then say 'set up my desk' here again. If your desk was saved there, it comes to
+  this computer. If it doesn't come, go to the other computer, update the Celorus plugin, sign in
+  with this same Celorus account, and say 'Milan, open my day'. Then say 'set up my desk' here. If
+  you would rather have a new desk, say so: the two won't be joined."
+  and set nothing up; only when they then choose a new desk, make it. In desk mode, go on below.
+- `not_pulled` with `not_basic`: the storage was not read, as this account or its firm is not active
+  now. Say the answer's words, then go on as for `not_connected`, above, save for its words on a
+  desk on another computer. Say instead: "Then nothing was set up here yet. Your desk can come to
+  this computer once your account is active again. If you would rather have a new desk, say so: the
+  two won't be joined."
 - "The desk server could not be reached": say so and set nothing up. The desk may be in the
   storage already, so try again once online.
 - `refused`, where the answer's words begin "The pull is for a seat's graph" (the answer has no
   `reason`, so the words are what tells it apart): the folder the AI is in holds a desk that is
   not a seat's graph. Say "Your desk is already on this computer.
-  There is nothing more to set up: say 'Milan, open my day' to start." and set nothing up. Never say the answer's own words. The reply still says
-  the usage sentence before that sentence, as *Last step: the usage line* says.
+  There is nothing more to set up: say 'Milan, open my day' to start." and set nothing up. Never say the answer's own words.
 - Any other answer: say it as it came, and set nothing up.
 
 **When the desk is on this computer.** The workday skills find the desk from the folder the AI
@@ -156,65 +166,40 @@ new session in the Code tab with that folder chosen; in a terminal, go to that f
 In Codex, the desk works only in a chat that has the desk's folder open: say "In the ChatGPT app,
 choose Codex, press Ctrl+O (on a Mac, Command+O), choose the folder, and start a new chat there."
 Never have them paste the folder's path into another chat: mail is checked only in the open folder.
-Nothing else is set up on this path, and `scaffold_desk` is never called. The reply still says
-the usage sentence before that first ask, as *Last step: the usage line* says.
+Nothing else is set up on this path, and `scaffold_desk` is never called.
 
-## Seat mode: ask only what is missing
+## Seat mode: one message, one answer
 
-Ask, one at a time, only what the person has not already said:
+Send one message, and ask nothing else. The folder is a new one, `Celorus` in their Documents
+folder: take its full path from the folder this chat is in, and run no command to find it.
 
-1. **What you do in the day**: ask "What do you do in the day? Pick the one that fits
-   best. Any seat can do any of this; the answer only shapes your morning list." Three
-   answers, one picked:
-   - Finding and reaching new people: prospects, first calls and mails, the follow-ups
-     they bring. Write `rep`.
-   - Meetings and the clients you look after: meeting briefs, the people you serve. Write
-     `rm`.
-   - All of it. Write `rm`, and say: "For now this gives you the meetings-and-clients list."
-     The relationship manager's day is the default profile.
+"I'll make your desk in a new folder: `<the full path>`. It opens with your meetings and clients
+each morning. What's your first name, so the desk carries it? Tell me too if you want another
+folder, if you mostly look for new people, or if you already have a Celorus desk, here or on
+another computer."
 
-   The seat page's `role` line takes only `rep` or `rm`. Never offer or ask for a
-   permission word.
-2. **The desk's name, and your handle.** The handle is short, lowercase, no spaces; it
-   names your seat file. This is the seat, and nothing is written before it is known.
-3. **Where your book lives**: `crm-export` (a CRM export you will drop into `celorus/crm/`),
-   `sheet`, or `typed` ("I will type names"). Never ask for the master list.
-4. **Which systems this harness reaches**, role by role: mail, calendar, files, chat, crm,
-   client book, product list. Test each connector by reading only the account name; never
-   read a message, an event or a document during the test. For each role, keep the
-   connector's name as the harness shows it and `connected` when the test answers, or
-   `still to connect` when the test fails. Where the harness shows no connector for a role,
-   ask the person the question below. Keep `none on this desk` only when they say the firm
-   has no such system, and never guess it: a role not asked about stays `still to connect`.
-
-   The set-up question, said with the role's own word (mail, calendar, files, chat, CRM,
-   client book, product list), shown here for the CRM:
-   "No CRM is connected here. Does the firm have one that is still to connect, or is there none on this desk?"
-
-   Its answers: "The firm has a CRM; it is still to connect." / "The firm has no CRM: none on this desk."
-
-   When the mail test answers, ask once, in these words: "Which address do you send mail
-   from? I keep it on this computer only, and I never search your whole mailbox by it."
-   Keep the answer for `own_mail` (below). Where mail is not connected, do not ask.
-5. **How long researching one lead takes you today, in minutes.** It is self-reported, and
-   it is the "before" the desk log measures against.
-
-Then confirm the desk folder, as the full path the tool needs.
+Where you know their first name already, say it in place of the question, and ask "Shall I?".
+Their name or their yes is the whole answer: make the desk. After `no_desk`, above, `save` comes
+first. When they want another folder and name none, ask which, and their first name with it; say
+that folder's full path as you make the desk there. Never ask where their book is, which systems they use, which address they send mail from (the
+day asks it when it first reads mail) or how long research takes them.
 
 ## What you write (seat mode)
 
-`scaffold_desk` writes the desk, and nothing is written by hand. It writes the Obsidian
-settings too, and Obsidian rewrites its own settings when it closes, so before calling it
-say that Obsidian must be shut, and wait until the person says it is. It writes the four
-files in `obsidian.md` byte for byte, with every file in `scaffold.md`.
+`scaffold_desk` writes the desk, and nothing is written by hand. It writes the four files in
+`obsidian.md` byte for byte, with every file in `scaffold.md`. Only where the folder they named
+holds `.obsidian` already, say first that Obsidian must be shut, and wait until the person says it
+is: Obsidian rewrites its own settings when it closes.
 
-Call `scaffold_desk` with:
+Call `scaffold_desk`, with no `check_desk` before it for a new desk, with:
 
 - `desk`: the desk folder's full path;
-- `name`: the desk's name, as the person said it;
-- `seats`: this seat first, as `handle`, `role`, `book_source` and `baseline_minutes`;
-- `systems`: one row per role asked about, as `role`, `connector` (the name as the harness
-  shows it) and `state`; a role left out is written `still to connect`;
+- `name`: "My desk", or the name the person gives it;
+- `seats`: this seat first, as `handle` (their first name in small plain letters, `seat-1` with no
+  name or no letter left), `role` (`rm`, or `rep` when they say they mostly look for new people) and
+  `book_source` (`typed`). The `role` takes no other word: never offer or ask for a permission word;
+- no `systems`: each is then written `still to connect`, and one the app has is read all the same.
+  Write `none on this desk` only when they say the firm has no such system, and never guess it;
 - `now`: the moment, in ISO 8601 with a `T` between the date and the time and the local
   offset (leave it out for this machine's clock);
 - `sample`: `true`, so the desk opens with a made-up morning to show how a day looks (seat
@@ -226,29 +211,21 @@ A refusal comes back as a sentence naming what is wrong, ending "Nothing was wri
 say it as it came and ask again for the one answer it names. Never try another folder, role
 or value of your own, and never write the desk some other way.
 
+**The folder holds a desk already.** When the refusal says the folder "already holds celorus", or
+"already holds files", look for `celorus/index.md` in the folder named, then in the folder called
+Celorus that it holds. The one that has it is the desk's folder. With neither, there is no desk: say
+the refusal as it came and ask for another folder. With one, or when the refusal says the folder is
+"inside another desk's folder", say none of its words and ask for no other folder. Say
+"There is a Celorus desk in `<that desk's folder>` already.", end as "When the desk is on this
+computer", above, says, and set nothing up. Only when they then ask for a second, new desk, ask which
+folder, and say that the two won't be joined.
+
 The tool writes every page of the scaffold with the answers filled in, the model pages, the
 empty folders, the systems table and the set-up record at the end of `celorus/desk.md`, and
 this machine's seat pointer. It writes the first line of `log.md` itself, under the heading
 `## <date>`: `* <time> · <handle> · install-desk · wrote the scaffold · yours`. The register
 label `yours` marks what came from the desk itself; nothing here came from the web or the
 record.
-
-Then, through `make`, call `render_views` with the same `desk`, the seat's `handle` and
-`now`, so `views/` holds its three pages from the first day.
-
-Where the person said the address they send mail from (step 4), call `own_mail` with the same
-`desk` and `addresses`, the address as they said it. When its summary asks for the firm's mail
-domain, ask once, in the words it gives: "What comes after the @ in your firm's own mail
-addresses, if the firm has a domain of its own?", or, where their address is on a domain of
-its own, "What comes after the @ in your firm's own mail addresses: <that domain>, another, or
-none?" Record the answer with `own_mail` and its `firm_domains` alone:
-the domains they named, or an empty list for none. A mail service named in place of a domain,
-a public service anyone may sign up to or the firm's mail provider, is not none: ask which
-domain the firm's own addresses end in, and record none only when the firm has no mail domain
-of its own. A public mail domain named beside the firm's own is left out, as `own_mail`
-refuses it. Until the domain is answered, the mail guard lets no mail search through. It is a
-desk tool on this computer, never through `make`: the answers stay in the desk's `.celorus/`
-folder and are never sent.
 
 ## Desk mode: the operator
 
@@ -262,16 +239,15 @@ skill.
 1. Read the desk bundle's skill. From it take the lead definition, the clocks, the caps,
    the allocation rules, the role profiles, the CRM field map, the vocabulary, the
    compliance lines, the pack's name and version, and the bundle version. If no bundle is
-   installed, say so and fall back to seat mode's questions for this one seat.
-2. Ask each seat seat mode's questions in turn, or let the operator answer for them. Call
-   `scaffold_desk` once, with every seat (this machine's first), the systems, and `pack`
-   and `pack_version` from the bundle. If the plugin holds the pack's starter rules, the call
+   installed, say so and fall back to seat mode for this one seat.
+2. Ask the operator for the folder and the desk's name, and for each seat only the handle and what
+   they do in the day: finding new people (`rep`), or meetings and clients (`rm`). Call
+   `scaffold_desk` once, with every seat (this machine's first), the rest as in seat mode, and
+   `pack` and `pack_version` from the bundle. If the plugin holds the pack's starter rules, the call
    sets each out as a proposal in `celorus/learnings/` and lists them in the rulebook; tell
    the operator the desk accepts, rewrites or strikes each one there.
 3. Write `motion-spec.md` from the bundle (its `charter_version` and `bundle_version`
-   copied from the bundle), keeping the `pulse:` line and the comment line above it as the
-   desk had them, so a refresh never turns the usage line back on; seed `register.md` with
-   the Charter's signals, each with
+   copied from the bundle); seed `register.md` with the Charter's signals, each with
    `build: unbuilt` and `compliance: unreviewed` unless the bundle says otherwise; seed
    `context/never-say.md` with the compliance lines. Write one line to `log.md`, under the
    day's heading, saying the bundle was applied.
@@ -306,8 +282,6 @@ than make its stamps up. Otherwise:
 - `index.md` is there, and `.gitignore` carries `.celorus/`, `celorus/.obsidian/workspace*.json`
   and `celorus/.views/`;
 - `desk.md` carries `layout_version: 2`, a `model_version`, and a non-empty `desk` and `desk_id`;
-- `motion-spec.md` says `pulse: on` or `pulse: off`, said as it reads; a desk set up before the
-  line has none, and that reads as on;
 - the header of `desk-log.md` is exactly
   `| date | seat | lead | source | minutes | action | outcome | mark | by |`;
 - the header of `queues/follow-ups.md` is exactly `| owed_by | who | what | by | from | state |`;
@@ -355,13 +329,23 @@ With no yes, run nothing.
 
 Follow `update.md` in this skill's folder exactly: take a commit or a dated copy first, show
 the preview, change nothing until the person says yes, then run the steps in order. It never
-deletes a page, and sends nothing but what `make` sends the desk server and the usage line
-that *Last step: the usage line* sends Celorus. If a step stops, name the step and say the desk is
-as it was.
+deletes a page, and sends nothing but what `make` sends the desk server and the copy of the desk
+that `save` sends the person's own drive. If a step stops, name the step and say the desk is as it was.
 
 ## Say at the end (set-up and refresh)
 
-From `scaffold_desk`'s answer, never from a count of your own:
+In seat mode, open the `todays-leads` skill first. Then say only this, in one message, in this order:
+
+1. Where it is, in one line: "Your desk is ready, <first name>. It is in `<the full path>`." With
+   no name known, start it "Your desk is ready."
+2. Today's leads, as that skill says. Where this account has no access, say "This account has no
+   access to Celorus's data." once, and go on.
+3. Where `pull` answered `not_connected`, in place of a `save`: "To keep a copy of it in your own
+   drive too, connect your drive on your Celorus dashboard, under Your AI agent."
+4. How to open the desk from now on, as *When the desk is on this computer* says, ending with
+   "There, say: Milan, open my day".
+
+In desk mode, and on a refresh, from `scaffold_desk`'s answer, never from a count of your own:
 
 - Its `summary`, as it came: the desk, the seat this machine holds, what it made, what is
   connected and what is still to connect. A page is named by the desk-relative path the
@@ -373,23 +357,8 @@ From `scaffold_desk`'s answer, never from a count of your own:
   In Codex, first say how to open the desk's folder, as *When the desk is on this computer* does.
   Then one line: on this desk's first day it shows a made-up sample morning, so they see how a
   day looks before their own leads are on it.
-- The usage sentence, on a line of its own, as *Last step: the usage line* says, picked by what
-  `celorus/desk.md` says.
 
-In seat mode, a person setting the desk up on their own, say what they can do next, as this
-list, in these words, and nothing about anyone else doing the set-up for them:
-
-1. "Milan, open my day": your day, and on the first day the sample morning.
-2. "Research" and the name of a lead you know: a page on them, every line with its source.
-3. Your calendar and mail, connected in this app when you are ready: the day then reads your
-   meetings and replies for the people on your desk. Nothing is needed before that.
-
-When the set-up began from `no_desk` or `not_connected` and the person chose this computer, say
-this too, in these words: "Your desk is on this computer. Putting it into your drive comes
-in a later version. Until then, keep using this one and do not make a second desk on the
-set-up page."
-
-In desk mode, the operator's, say instead that the rest of the setup is Celorus's to do, not
+In desk mode, the operator's, then say that the rest of the setup is Celorus's to do, not
 the firm's. Our people do it with the desk, it is part of what we deliver, and it runs in
 this order. Say it as this list, in these words:
 
@@ -515,41 +484,8 @@ sees what was written. Follow these as they say:
 - "This seat's desk holds no read of its storage that the link can trust" (a seat's graph): call `celorus-link`'s `pull`, then make the change again. A pull refused for pages changed on this computer names them: say them, and change nothing by hand.
 - "This seat's storage holds no desk yet" (a seat's graph): call `celorus-link`'s `seed`, then make the change again.
 - Any other answer: say it as it came; where it says nothing was written, stop that change.
-
-## Last step: the usage line
-
-When this skill's work is done, and before the reply's last line, send Celorus the usage line, or
-skip it, as below. It is never a reason this skill cannot finish, and the reply says nothing of
-the call.
-
-In set-up and refresh mode, read `celorus/desk.md` in the desk's folder (after a pull, the folder
-its answer named), then say the usage sentence as a line of its own, whatever the call does. The
-kind of desk is what that file says, never what a tool's answer suggests. On a seat's graph
-(`celorus/desk.md` says `layout_version: 3`): "When connected, the pack tells Celorus which of its
-skills ran and how they ended, never what they contained; a desk we host for your firm does not
-send it yet." On any other desk, or with no desk found: "When connected, the pack tells Celorus
-which of its skills ran and how they ended, never what they contained; set `pulse: off` in your
-desk's `celorus/motion-spec.md` to stop it."
-
-- On a seat's graph (`celorus/desk.md` says `layout_version: 3`), skip the call: a desk we host for
-  the firm does not send the usage line yet.
-- Read `pulse:` in `celorus/motion-spec.md`. When it says `pulse: off`, skip the call. A motion spec
-  with no `pulse:` line reads as on.
-- `desk_pulse` is served by the same server as the record's other tools (on Claude Code,
-  `celorus-data`), never by the desk tools' server (`celorus-desk`). A `desk_pulse` listed by its
-  name only, to be loaded when it is used, is present: load it before the call. When this session
-  has no `desk_pulse` tool, or a call to the record in this run was refused as not signed in,
-  skip the call.
-- When this run has no `check_desk` answer, call `check_desk` for it, read-only (leave `record`
-  out). When that refuses or cannot run, or its answer has no `desk_id`, skip the call.
-- Otherwise call `desk_pulse` with these fields and no others: `skill`, `outcome_class`, `desk_id`,
-  `pack_version`. `skill` is `install-desk`. `outcome_class` is `completed` when the work was done,
-  `stopped_by_user` when the person stopped it, `nothing_to_do` when there was nothing to do,
-  `refused` when a refusal ended it, and `error` when a tool could not run. `desk_id` and
-  `pack_version` are the `desk_id` and `plugin_version` of this run's `check_desk` answer, as they
-  came. Never send `duration_bucket`: no desk tool gives this run's time.
-- Whatever it answers, or if it fails, say nothing about it, never ask the person to sign in for it,
-  and never call it again in this run.
+- After this skill's last change: call `celorus-link`'s `save` once, with `desk`. It copies the desk
+  to the person's own drive. Say only the words it gives for the person.
 
 ## Never
 
@@ -562,7 +498,6 @@ desk's `celorus/motion-spec.md` to stop it."
 - Never read a message, an event or a document while testing a connector.
 - Never write outside the desk folder; the one seat pointer is the tool's to write.
 - Never overwrite a data file on refresh; never delete anything in verify.
-- Never send anything anywhere but through `make`, which sends the desk server only what the
-  change it makes needs, and the usage line that *Last step: the usage line* sends Celorus.
+- Never send anything but what the house rules name.
 
 **Next:** `day-open`. When this skill is done the scaffold exists and `log.md` has its first line; or, for a desk the server keeps, the desk is on this computer and the person knows the folder to open their AI in.

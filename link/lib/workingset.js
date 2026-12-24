@@ -11,8 +11,8 @@
 //   - log_action: desk-log.md. add_follow_up: queues/follow-ups.md and the conversation's page.
 //     assign_lead: queues/supplied.md. write_conversation: the day's conversations of that
 //     family on that channel. write_brief: the day's brief of that kind for that family.
-//     register_routine: scheduled.md. take_leads: every page in people/ (on a graph, its shared
-//     part's).
+//     register_routine: scheduled.md. take_leads: every page in people/, families/ and firms/ (on
+//     a graph, its shared part's), as a new page takes no name one of them has.
 // Six desk-wide tools send the desk's celorus/ folder, never the folder that holds it, which may
 // be a whole working repository: every plain file in celorus/ that is UTF-8 text, but nothing whose
 // path has a part that starts with a dot (.celorus/, .git/, a tool's settings, an editor's or

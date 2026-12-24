@@ -1,7 +1,8 @@
 # The Obsidian settings
 
 The desk folder `celorus/` opens as an Obsidian vault. These files are generated: set-up writes
-them, and an update adds any that are missing and leaves a setting the person changed alone.
+them, and an update adds any that are missing, brings a graph or a bookmark nobody has changed
+up to the ones here, and leaves a setting the person changed alone.
 Write these files only while Obsidian is shut: Obsidian
 rewrites its own settings when it closes, over anything written while it was open. Say so to the
 person before writing, and wait until they have shut it. Obsidian's own `workspace` files are
@@ -13,8 +14,11 @@ it, so opening the desk on that version leaves the files as they are. One value 
 choice against Obsidian's: `sync` is off. The desk is the person's own book of people, and
 nothing we write switches on a way to copy it anywhere. They can switch it on themselves.
 
-The graph opens on people, families, firms and seats, each kind in its own colour. The three
-bookmarks open the other pictures.
+The graph opens on people, families, firms, seats and the calls that join them, each kind in its
+own colour; the copies a merge keeps are left out. A desk opened from the folder above `celorus/`
+shows the same graph: its settings there are made from this page too. The bookmarks open the other
+pictures. Obsidian then keeps the picture last opened as the graph's own, so the first bookmark
+brings the whole network back.
 
 ## `celorus/.obsidian/app.json`
 
@@ -31,7 +35,7 @@ bookmarks open the other pictures.
 ```json
 {
   "collapse-filter": true,
-  "search": "[type:person] OR [type:family] OR [type:firm] OR [type:seat]",
+  "search": "([type:person] OR [type:family] OR [type:firm] OR [type:seat] OR [type:conversation]) -path:\"merges/\"",
   "showTags": false,
   "showAttachments": false,
   "hideUnresolved": true,
@@ -168,19 +172,32 @@ bookmarks open the other pictures.
 {
   "items": [
     {
-      "type": "search",
+      "type": "graph",
+      "title": "My network",
+      "options": {
+        "search": "([type:person] OR [type:family] OR [type:firm] OR [type:seat] OR [type:conversation]) -path:\"merges/\""
+      }
+    },
+    {
+      "type": "graph",
       "title": "Conversations and who was in them",
-      "query": "[type:conversation] OR [type:person] OR [type:seat]"
+      "options": {
+        "search": "([type:conversation] OR [type:person] OR [type:seat]) -path:\"merges/\""
+      }
     },
     {
-      "type": "search",
+      "type": "graph",
       "title": "What we sent, and to whom",
-      "query": "[type:sent] OR [type:firm] OR [type:person] OR [type:family]"
+      "options": {
+        "search": "([type:sent] OR [type:firm] OR [type:person] OR [type:family]) -path:\"merges/\""
+      }
     },
     {
-      "type": "search",
+      "type": "graph",
       "title": "What we learned",
-      "query": "[type:learning] OR [type:theme] OR [type:conversation]"
+      "options": {
+        "search": "([type:learning] OR [type:theme] OR [type:conversation]) -path:\"merges/\""
+      }
     }
   ]
 }

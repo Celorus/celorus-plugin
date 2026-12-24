@@ -8,7 +8,7 @@
 //
 // Five tools: sign_in (answers that this computer is signed in when its kept sign-in is live;
 // otherwise answers the sign-in page for the person to open, and waits for the browser's return
-// on this computer's loopback address), sign_out (removes the kept token and answers the
+// on this computer's loopback address), sign_out (ends the key, removes the kept token and answers the
 // sign-out page for the person to open), make (one desk tool made on the desk server and written
 // to this desk; offline, queued), pull (a seat's graph
 // brought to what its storage holds now) and seed (a seat's converted graph written into its
@@ -23,6 +23,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { make, SERVED } = require("./lib/make.js");
 const { pull } = require("./lib/pull.js");
+const { save } = require("./lib/save.js");
 const { seed } = require("./lib/seed.js");
 const signin = require("./lib/signin.js");
 const token = require("./lib/token.js");
@@ -133,6 +134,22 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: { desk: { type: "string", description: "The seat's graph folder; left out, the desk is found as make finds it." } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "save",
+    description:
+      "Save a copy of this computer's desk in the person's own Drive, and bring in what changed there from their other " +
+      "computer. The desk stays here as it is. With `new_folder`, bring the saved desk down into that new or empty " +
+      "folder instead. Say what the answer gives for the person, once, and nothing where it gives nothing.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        desk: { type: "string", description: "The desk's folder; left out, the desk is found as make finds it." },
+        new_folder: { type: "string", description: "The full path of the new or empty folder for a desk on a new computer." },
+        this_account: { type: "boolean", description: "True only when save asked whether to save this desk with the account signed in now, and the person said yes." },
+      },
       additionalProperties: false,
     },
   },
@@ -259,6 +276,7 @@ async function signIn(d) {
 // than that. The sign-in page the sign-out then shows is closed, never signed in on: a code from
 // it would carry no PKCE.
 const SIGNED_OUT = "Signed out: the link's sign-in is removed from this computer.";
+const KEY_NOT_ENDED = "The sign-in could not be ended at Celorus too, so it ends there by itself later.";
 const SHOW_SIGN_OUT =
   "To end the sign-in in the browser too, at the address of the link below, show the person this sign-out link to click, in full, exactly as it is here:";
 const AFTER_SIGN_OUT =
@@ -274,20 +292,26 @@ const SIGN_OUT_FOLDER =
 // token) is still removed, and its page is ours. A removal that fails (a folder in the token
 // file's place, a folder the link may not change, a link on the way to the folder, which is never
 // removed through) keeps it, and says so in fixed words, never a path.
-function signOut(d) {
+// The key is ended at the sign-in service first, and the file goes whatever that answers. A file
+// that cannot be read holds a key nobody could end, and the words say so.
+async function signOut(d) {
   if (pending !== null) {
     pending.stopped = true;
     pending.stop();
     pending = null;
   }
   let at = NOW_AT;
+  let kept = null;
+  let ended = false;
   try {
-    const kept = token.readToken({ home: d.home });
+    kept = token.readToken({ home: d.home });
     if (kept !== null) at = kept.at;
+    else ended = !token.tokenThere({ home: d.home });
   } catch {
-    // read below as no sign-in: removed all the same
+    // cannot be read: not ended, and removed below all the same
   }
   const url = signin.logoutUrl(at);
+  if (kept !== null) ended = await token.end(kept, { request: d.request, timeoutMs: RENEW_MS });
   try {
     token.dropToken({ home: d.home });
   } catch (err) {
@@ -295,8 +319,8 @@ function signOut(d) {
     d.log(`sign_out: ${folder ? "token_folder" : "failed"}`);
     return text(folder ? SIGN_OUT_FOLDER : SIGN_OUT_FAILED, { state: "failed" }, true);
   }
-  d.log("sign_out: done");
-  return text(`${SIGNED_OUT} ${SHOW_SIGN_OUT}\n${url}\n${AFTER_SIGN_OUT}`, { state: "signed_out", url, show_the_person: url });
+  d.log(ended ? "sign_out: done" : "sign_out: done, key not ended");
+  return text(`${SIGNED_OUT} ${ended ? "" : `${KEY_NOT_ENDED} `}${SHOW_SIGN_OUT}\n${url}\n${AFTER_SIGN_OUT}`, { state: "signed_out", url, show_the_person: url });
 }
 
 async function run(name, args, d) {
@@ -304,6 +328,7 @@ async function run(name, args, d) {
   if (name === "sign_out") return signOut(d);
   if (name === "pull") return pull(args, d);
   if (name === "seed") return seed(args, d);
+  if (name === "save") return save(args, d);
   return make(args, d);
 }
 

@@ -41,7 +41,7 @@
     },
     "take_leads": {
       "names": ["seat", "leads[]"],
-      "folders": ["people"]
+      "folders": ["people", "families", "firms"]
     }
   },
   "wide": {

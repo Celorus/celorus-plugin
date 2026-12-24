@@ -34,6 +34,7 @@ const { RULES, checkDesk: runRules, narrowFindings } = require("../check/rules.j
 const { stampCheckedWith } = require("./stamp.js");
 const paths = require("../paths/index.js");
 const { SNAPSHOT_TOOL } = require("../render/index.js");
+const { graphBehind } = require("../render/obsidian.js");
 const { RECONCILE_TOOL } = require("../render/reconcile.js");
 const { TOOLS: READ_TOOLS } = require("../read/tools.js");
 const { TOOLS: SYNC_TOOLS } = require("../sync/tool.js");
@@ -473,7 +474,7 @@ function checkDesk(args = {}) {
     version,
   });
   return {
-    // Kept (DESK-378): the workday skills send both as desk_pulse's desk_id and pack_version.
+    // Kept (DESK-378): the plugin's own version, for whoever reads the check.
     plugin_version: version,
     desk: name,
     // The one id kept (DESK-378): the workday skills read the seat from ~/.celorus/seat-<desk_id>.
@@ -488,6 +489,8 @@ function checkDesk(args = {}) {
     findings_by_rule: byRule,
     findings,
     checked_with: stamp,
+    // For day-open's line on a newer desk model. A seat's graph has no update yet, so it never says it.
+    ...(read.layout === 2 && graphBehind(path.join(read.root, "celorus")) ? { update_ready: true } : {}),
     summary:
       stampsLine +
       `${pagesLine(read.pages, byRules.pages, name || "the desk", byRules.rules.length)}; ` +

@@ -22,7 +22,7 @@ const C = require("./counts.js");
 const { familyFacts } = require("./facts.js");
 const { proseRefusal, shownRefusal, OWN_TEXT, PATH_ONLY } = require("./screen.js");
 const { checked, drawnRefusal, rowRefs, withoutCarried } = require("./prose.js");
-const { settingsFiles, missingSettings, settingsTargets } = require("./obsidian.js");
+const { settingsFiles, settingsDue } = require("./obsidian.js");
 const { deskRoot, plainFolder, plainFile, emptyFiles, readPlain, writeAll } = require("./files.js");
 const W = require("./words.js");
 const { pageContext, fellBack, delinker } = require("../templates/parts.js");
@@ -259,7 +259,7 @@ function renderView(args = {}) {
   const hasViews = plainFolder(root, "celorus") && plainFolder(root, VIEWS_REL);
   const hasPage = hasViews && plainFile(root, pageRel);
   const hasSaved = hasViews && plainFile(root, savedRel);
-  const settings = missingSettings(root);
+  const settings = settingsDue(root);
   // an empty page or sentences file is named as empty, never read as a page or sentences: no file
   // render_view writes is at its path before it is whole (files.writeAll), so a kill never leaves
   // one. A settings file already there is the person's own, empty or not, and is never opened,
@@ -340,11 +340,11 @@ function renderView(args = {}) {
   // ones are written as the checked empty object, so the file never holds words the page dropped
   const files = [];
   if (!live && (Object.keys(words).length || sentences === "cleared")) files.push({ rel: savedRel, text: `${JSON.stringify(words, null, 2)}\n`, replace: hasSaved });
-  files.push({ rel: pageRel, text: html, replace: hasPage }, ...settingsTargets(settings));
+  files.push({ rel: pageRel, text: html, replace: hasPage }, ...settings);
   // the sweep set (files.js): the folder of every file this render can create, taken from the same
   // names that chose them, over all of them, missing or not: its sentences, its page and every
   // settings file
-  const targets = [savedRel, pageRel, ...settingsTargets(Object.keys(settingsFiles())).map((f) => f.rel)];
+  const targets = [savedRel, pageRel, ...Object.keys(settingsFiles())];
   const { removed, kept, unlisted } = seal ? seal.around(() => writeAll(root, files, targets)) : writeAll(root, files, targets);
   const drawnRel = path.relative(read.root, out).split(path.sep).join("/");
   const answer = {
@@ -370,7 +370,7 @@ function renderView(args = {}) {
   if (live) answer.sentences_not_saved = NOT_SAVED;
   // a desk's assistant_name that was set and refused is said, in words that never repeat it
   if (notUsed(who)) answer.assistant_name_not_used = notUsed(who);
-  if (settings.length) answer.obsidian_settings_written = settings;
+  if (settings.length) answer.obsidian_settings_written = settings.map((f) => f.rel);
   // the leftover spare files in the sweep set, removed before this one wrote (files.js), each by
   // its path, and apart from them the folders of that set it could not look in
   if (removed.length) answer.spares_removed = removed;

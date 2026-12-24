@@ -21,14 +21,14 @@ done.
 1. Numbers and rows come only from a tool. The model writes sentences and never counts.
 2. A page is shown from the path the tool returns, never retyped.
 3. A refusal names its valid values. A tool that cannot run says so in one sentence, and the skill stops.
-4. Nothing is sent but the usage line to Celorus, when connected: which skill ran and how it ended. A mail stops at a draft.
+4. No mail, message or invite is sent: a mail stops at a draft. When connected, Celorus gets only what a step here asks of it: the pages and words of a change, a name to look up, and the copy of the desk for the person's own drive if they connected one.
 5. Every change ends in the desk's own history.
 6. The seat must be known before anything is written.
 
 These hold over every section of this skill. Where a section below seems to ask for something
 they forbid, they win. Today's leads never stop the day: a `desk_pull` that is missing, asks for a
-sign-in or answers without leads is not a tool that cannot run. `todays-leads.md` says what to say
-then, and the rest of the day goes on.
+sign-in or answers without leads is not a tool that cannot run. The `todays-leads` skill says what
+to say then, and the rest of the day goes on.
 
 ## Words a person reads
 
@@ -66,13 +66,18 @@ A sentence a tool supplies is said as it was served. A company or a person our d
 - A tool that refuses says what is wrong and what the valid values are. Read the refusal,
   correct the call and try again. Never work around a refusal, never invent a value it did not
   list, and never write the change some other way.
-- `desk_pull`, on the connection to our data, answers today's leads: `todays-leads.md` says how.
+- `desk_pull`, on the connection to our data, answers today's leads: open the `todays-leads`
+  skill before you call it, and do as it says.
 - `desk_count` with `count` `new_supplied` answers the new names on a list the desk
   itself was given, each list with its newest date: say its answer as it came. No desk tool yet counts the follow-ups due
   or the day's events for a desk without family pages. Until one does, name those rows in
   words and give no number for them: never count them yourself.
 
 ## Find the desk
+
+When the text this chat started with says there is no desk here, that is the answer: go by *When
+there is no desk* below, with no call to look again. Call `check_desk` all the same when a desk
+was made in this chat, when the folder changed, or when no such text came.
 
 Ask the desk tools, never the computer: call `check_desk` once, before anything else (load it
 first when it is listed by its name only), and keep its answer for the rest of this run. When it
@@ -95,15 +100,15 @@ folder. The live desk is your seat's graph, in the firm folder the conversion ma
 To open it, start a session in your seat's own folder there, then open the day. If your seat has no
 folder there, it was not converted: ask whoever ran the conversion." For a copy ending `.partial`
 say "This folder is a copy the conversion started on <the date in the name> and did not finish. It is
-not a desk: write nothing in it, and do not restore from it." Read nothing more, write nothing, send
-no usage line, and stop.
+not a desk: write nothing in it, and do not restore from it." Read nothing more, write
+nothing, and stop.
 
 If the header of `celorus/desk.md` holds a `converted:` line at the start of a line (a desk that
 is not converted has none), this folder is the desk's history. Check this before asking which seat
 this is. Say "This folder is the desk's history. The live desk is your seat's graph, in the firm folder
 the conversion made beside this folder. New work goes there, not here: start a session in your seat's own
 folder there, then open the day. If your seat has no folder there, it was not converted: ask whoever
-ran the conversion." Read nothing more, write nothing, send no usage line, and stop.
+ran the conversion." Read nothing more, write nothing, and stop.
 
 The seat is `CELORUS_SEAT`, or the handle in `~/.celorus/seat-<desk_id>` (the `desk_id` is
 in `celorus/desk.md`); if neither exists, ask which seat this is, as its handle (the name of
@@ -119,22 +124,26 @@ say once that `desk.md` is lost and should be restored from the copy taken befor
 update or from the desk's history, and open the day without the stamps.
 
 If the desk is on layout 1, or the `model_version` in `celorus/desk.md` is lower than the one
-in the plugin's `../install-desk/model/model.md`, put one line at the top of the board: "A newer desk model
+in the plugin's `../install-desk/model/model.md`, or `check_desk` answered `update_ready` (its picture
+in Obsidian is older), put one line at the top of the board: "A newer desk model
 is ready. Say "update my desk" to see what changes first." Never update from day-open. On a
 seat's graph, skip this check and say nothing of it: the desk server does not keep an update
 there for now, and the board is the overnight's.
+
+Then, before the day is read, call `celorus-link`'s `save` with `desk`: it brings in what changed on
+the person's other computer. Say only the words it gives for the person, and go on whatever it answers.
 
 ### When there is no desk
 
 The day still opens, with the leads. Do only this, then stop; write nothing.
 
-1. Read today's leads as `todays-leads.md` says under *Read today's leads*, and show them. One of
-   them can be opened the same way.
+1. Open the `todays-leads` skill, read today's leads as it says and show them. One of them can be
+   opened the same way.
 2. Then offer the desk in one line: "I can keep your calls and notes too. Say: Milan, set up my
    desk."
 
-- **No `desk_pull` here, or it asks for a sign-in:** open the sign-in as `todays-leads.md` says, say
-  in one line what to click, and stop there.
+- **No `desk_pull` here, or it asks for a sign-in:** open the sign-in as the `todays-leads` skill
+  says, say in one line what to click, and stop there.
 - **The answer is that this account has no access:** say "This account has no access to Celorus's
   data." once. Say nothing of another account or of signing in again. Then offer two things that
   work without it: the desk, in the line above, and a person or a company looked up on the web.
@@ -144,7 +153,7 @@ The day still opens, with the leads. Do only this, then stop; write nothing.
 1. The most recent board in `celorus/today/`, for where the day left off.
 2. `celorus/queues/follow-ups.md`: rows whose state is `due` and whose `by` date is today
    or earlier, both what we owe (`owed_by` `us`) and what is owed to us (`them`).
-3. Today's leads, from the connection to our data, as `todays-leads.md` beside this file says. Show
+3. Today's leads, from the connection to our data, as the `todays-leads` skill you opened says. Show
    each with its reason, in the order it came, after the follow-ups due.
    `celorus/queues/supplied.md`: rows whose state is `new`, for names the desk itself was given, never
    as today's leads. `celorus/queues/book.md`: rows dated since the last board.
@@ -189,7 +198,8 @@ What matters from those reads lands on the account's page as source-tagged lines
 one dated and labelled with the source it came from, and removable in one operation.
 The desk's files are yours. What is read here leaves this computer only in a change made
 through `make`, which sends the Celorus desk server the desk pages it needs, these lines among
-them, the connectors' rows it is handed (`systems`), and the brief's gists.
+them, the connectors' rows it is handed (`systems`), and the brief's gists, and in the copy `save`
+keeps in your own drive.
 
 ## Which sources the desk has
 
@@ -356,7 +366,7 @@ On a seat's graph, this skill changes nothing by hand: it marks no follow-up `re
   The row stays; `follow-up` decides what comes next.
 - Call `check_desk` over the whole desk, and when its `findings` are not empty, add one line
   at the end of "Due today" with its `summary` as it came:
-  `- <the check's summary>: views/needs-attention.md. · yours · <date>`.
+  `- <the check's summary>: say "check my desk" to see them. · yours · <date>`.
   Leave the line out when `findings` is empty. Never count the findings yourself.
 - Append the day header row to `celorus/desk-log.md`:
   `| <date> | <handle> | day | · | · | open | opened | · | day-open |`.
@@ -375,7 +385,8 @@ On a seat's graph, this skill changes nothing by hand: it marks no follow-up `re
 When this run made the day's board, end the chat with a line on the person's own mail and
 calendar. Name whichever of them this session holds no admitted tool for. Say nothing with both
 there, with the row of what is missing in the state for none, on a board made earlier in the
-day, or when `read_soul` gives this seat's `connect` as `never`. The line gives the link of the app
+day, or when this seat's manner, in the text this chat started with or in `read_soul`, gives
+`connect` as `never`. The line gives the link of the app
 this session runs in:
 
 "Your mail and calendar are not connected yet. Connect them here: https://claude.ai/customize/connectors.
@@ -483,33 +494,8 @@ sees what was written. Follow these as they say:
 - "This seat's desk holds no read of its storage that the link can trust" (a seat's graph): call `celorus-link`'s `pull`, then make the change again. A pull refused for pages changed on this computer names them: say them, and change nothing by hand.
 - "This seat's storage holds no desk yet" (a seat's graph): call `celorus-link`'s `seed`, then make the change again.
 - Any other answer: say it as it came; where it says nothing was written, stop that change.
-
-## Last step: the usage line
-
-When this skill's work is done, and before the reply's last line, send Celorus the usage line, or
-skip it, as below. It is never a reason this skill cannot finish, and the reply says nothing of it.
-
-- On a seat's graph, as *Where the desk's pages are* says, skip the call: a desk we host for the
-  firm does not send the usage line yet.
-- On the history stop (a converted desk, or the copy the conversion leaves of a desk, as *Find the
-  desk* says), skip the call: nothing was done there to report.
-- Read `pulse:` in `celorus/motion-spec.md`. When it says `pulse: off`, skip the call. A motion spec
-  with no `pulse:` line reads as on.
-- `desk_pulse` is served by the same server as the record's other tools (on Claude Code,
-  `celorus-data`), never by the desk tools' server (`celorus-desk`). A `desk_pulse` listed by its
-  name only, to be loaded when it is used, is present: load it before the call. When this session
-  has no `desk_pulse` tool, or a call to the record in this run was refused as not signed in,
-  skip the call.
-- When this run has no `check_desk` answer, call `check_desk` for it, read-only (leave `record`
-  out). When that refuses or cannot run, or its answer has no `desk_id`, skip the call.
-- Otherwise call `desk_pulse` with these fields and no others: `skill`, `outcome_class`, `desk_id`,
-  `pack_version`. `skill` is `day-open`. `outcome_class` is `completed` when the work was done,
-  `stopped_by_user` when the person stopped it, `nothing_to_do` when there was nothing to do,
-  `refused` when a refusal ended it, and `error` when a tool could not run. `desk_id` and
-  `pack_version` are the `desk_id` and `plugin_version` of this run's `check_desk` answer, as they
-  came. Never send `duration_bucket`: no desk tool gives this run's time.
-- Whatever it answers, or if it fails, say nothing about it, never ask the person to sign in for it,
-  and never call it again in this run.
+- After this skill's last change: call `celorus-link`'s `save` once, with `desk`. It copies the desk
+  to the person's own drive. Say only the words it gives for the person.
 
 ## Never
 
@@ -517,12 +503,12 @@ skip it, as below. It is never a reason this skill cannot finish, and the reply 
   read a page this skill names with the file-read tool, and ask the desk tools for the rest.
 - Never read a source for a name that is not on the desk: the scope is the queued,
   named and booked accounts, never the whole mailbox.
-- Never upload what you read anywhere but through `make`. The Celorus desk server sees only
-  what a change made through `make` sends it: the desk pages that change needs, and the
-  arguments the step gives it, such as the brief's gists.
+- Never upload what you read anywhere but through `make` and `save`. The Celorus desk server sees only
+  what a change made through `make` sends it, the desk pages it needs and the arguments the step
+  gives it, such as the brief's gists, and the pages `save` copies.
 - Never read mail from anyone not named in the queues or the last board.
 - Never search mail by the seat's own address: alone it reads the whole mailbox.
 - Never invent a reply, a meeting or a signal to fill an empty block.
-- Never send anything but the usage line, as *Last step: the usage line* says.
+- Never send anything but what the house rules name.
 
 **Next:** `triage`. When this skill is done, today's board has moved overnight, due today and on the clock.

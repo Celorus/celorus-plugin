@@ -1,22 +1,16 @@
 "use strict";
-// The Obsidian vault settings that ship with the views (demo item 11): the graph shows people,
-// families, firms and seats, coloured by kind, and the file explorer does not show the model.
+// The Obsidian vault settings that ship with the views (demo item 11), for a person who opens the
+// desk folder, the one above celorus/: the graph is the one celorus/ opens on, from the same page
+// (install-desk/obsidian.md), and the file explorer does not show the model.
 // render_view writes each one that the desk does not have yet, beside the first page it draws,
-// and never overwrites a setting the person has.
+// and never overwrites one that is there.
 //
-// Ported from the demo kit's obsidian.py (row E5): the files are byte for byte the kit's.
+// The other three are byte for byte those of the demo kit's obsidian.py (row E5).
 
-const { deskRoot, plainFolder, plainFile, writeAll } = require("./files.js");
+const { plainFolder, plainFile, readPlain } = require("./files.js");
+const { obsidianBlocks, settingNow } = require("../update/update.js");
 
-const GRAPH_FILTER = "path:celorus/people OR path:celorus/families OR path:celorus/firms OR path:celorus/seats";
-const COLOURS = [
-  ["path:celorus/families", 1399403], // #155A6B petrol
-  ["path:celorus/people", 12683297], // #C18821 ochre
-  ["path:celorus/firms", 4868680], // #4A4A48 ink
-  ["path:celorus/seats", 4171451], // #3FA6BB light petrol, token petrol.300
-];
-// the seats are the team, so the lightest of the four; petrol.300 still reads on both graph
-// backgrounds (2.8:1 on the light theme's white, 5.9:1 on the dark theme's #1E1E1E)
+const GRAPH = ".obsidian/graph.json";
 const SNIPPET = "hide-model";
 const HIDE_MODEL = `/* The desk's data model is proprietary and is not shown. Its folder stays on disk, where the
    skills and the desk checker read it, and leaves the file explorer: its row, and everything under it. */
@@ -38,28 +32,7 @@ function json(data) {
 // Each settings file, by its path under the desk folder, and its text.
 function settingsFiles() {
   return {
-    ".obsidian/graph.json": json({
-      "collapse-filter": false,
-      search: GRAPH_FILTER,
-      showTags: false,
-      showAttachments: false,
-      hideUnresolved: true,
-      showOrphans: false,
-      "collapse-color-groups": false,
-      colorGroups: COLOURS.map(([query, rgb]) => ({ query, color: { a: 1, rgb } })),
-      "collapse-display": true,
-      showArrow: false,
-      textFadeMultiplier: 0,
-      nodeSizeMultiplier: 1.3,
-      lineSizeMultiplier: 1,
-      "collapse-forces": true,
-      centerStrength: 0.5,
-      repelStrength: 12,
-      linkStrength: 1,
-      linkDistance: 180,
-      scale: 1,
-      close: true,
-    }),
+    [GRAPH]: obsidianBlocks().find(([rel]) => rel === `celorus/${GRAPH}`)[1],
     // the filter takes the model out of search, the graph and link suggestions; .views/ is never indexed
     ".obsidian/app.json": json({ userIgnoreFilters: ["celorus/model/"], propertiesInDocument: "visible", alwaysUpdateLinks: false }),
     [`.obsidian/snippets/${SNIPPET}.css`]: HIDE_MODEL,
@@ -67,32 +40,30 @@ function settingsFiles() {
   };
 }
 
-// The settings the desk folder does not have yet, by path. Looked at before anything is written:
-// a linked .obsidian or snippets folder, or a settings path that is a link or not a plain file,
-// is refused by its path, and a plain file already there is the person's own and stays.
-function missingSettings(root) {
-  const missing = [];
-  for (const rel of Object.keys(settingsFiles())) {
+// The settings to write, as files.writeAll takes them, so a render opens and checks them with its
+// page before anything is written: each one the desk folder does not have yet. Looked at before
+// anything is written: a linked .obsidian or snippets folder, or a settings path that is a link or
+// not a plain file, is refused by its path. A plain file already there stays, unread.
+function settingsDue(root) {
+  const due = [];
+  for (const [rel, text] of Object.entries(settingsFiles())) {
     const parts = rel.split("/");
     let folders = true;
     for (let i = 1; i < parts.length && folders; i += 1) folders = plainFolder(root, parts.slice(0, i).join("/"));
-    if (!folders || !plainFile(root, rel)) missing.push(rel);
+    if (!folders || !plainFile(root, rel)) due.push({ rel, text, replace: false });
   }
-  return missing;
+  return due;
 }
 
-// The settings named (missingSettings'), each a new file, as files.writeAll takes them, so a
-// render opens and checks them with its page before anything is written.
-function settingsTargets(rels) {
-  const files = settingsFiles();
-  return rels.map((rel) => ({ rel, text: files[rel], replace: false }));
+// Whether celorus/ still opens on a graph or bookmarks we wrote before, which nobody changed: what
+// "update my desk" brings up to date. One that is not there, or that cannot be read, is not due.
+function graphBehind(celorus) {
+  const old = (rel) => plainFile(celorus, rel) && settingNow(rel, () => readPlain(celorus, rel)) !== null;
+  try {
+    return plainFolder(celorus, ".obsidian") && [GRAPH, ".obsidian/bookmarks.json"].some(old);
+  } catch {
+    return false;
+  }
 }
 
-// Writes the settings the desk folder does not have; answers the paths written. The sweep set is
-// every settings file's folder, missing or not.
-function writeMissingSettings(root) {
-  const real = deskRoot(root);
-  return writeAll(real, settingsTargets(missingSettings(real)), Object.keys(settingsFiles())).written;
-}
-
-module.exports = { settingsFiles, missingSettings, settingsTargets, writeMissingSettings };
+module.exports = { settingsFiles, settingsDue, graphBehind };

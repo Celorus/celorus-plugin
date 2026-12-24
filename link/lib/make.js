@@ -122,6 +122,8 @@ function checkInput(input) {
 // The desk_make answer, from the server's answer to the call.
 function madeFrom(out) {
   if (out.status === 401) return { unauthorized: true };
+  // given by what stands before the server, which may still finish the call: an answer lost on its way
+  if (out.status === 502 || out.status === 504) throw new LinkError("offline", "The desk server did not answer in time.", { network: true });
   if (out.status !== 200) {
     throw new LinkError("server", `The desk server answered ${out.status}, so the call was not made. ${NOTHING} Try again later.`, { passing: passingStatus(out.status) });
   }
@@ -138,6 +140,9 @@ function madeFrom(out) {
     throw new LinkError("server", `The desk server's answer was not one the link reads. ${NOTHING}`);
   }
   if (message === null || typeof message !== "object") throw new LinkError("server", `The desk server's answer was not one the link reads. ${NOTHING}`);
+  // a server older than this plugin has no such tool: a release reaches the plugin first
+  const failed = message.error || (message.result && message.result.isError === true && message.result.content);
+  if (failed && JSON.stringify(failed).includes("Unknown tool: ")) throw new LinkError("no_tool", `The desk server does not have this yet. ${NOTHING}`);
   if (message.error) throw new LinkError("server", `The desk server could not take the call. ${NOTHING}`);
   const result = message.result;
   if (!result || typeof result !== "object") throw new LinkError("server", `The desk server could not make the pages. ${NOTHING}`);
@@ -185,6 +190,7 @@ async function served(name, args, d) {
     params: { name, arguments: args },
   });
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (d.checkToken) d.checkToken(tok); // a save's: each request under the one account it checked
     const headers = {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
@@ -358,6 +364,7 @@ async function makeOne(root, tool, args, d, { over } = {}) {
   }
   if (made.state !== "proceed") return { made, result: notMade(made), applied: false };
   const { result, done } = written(places, files, made, skipped);
+  if (done !== null && contract === 1 && made.removed.length) require("./save.js").noteRemoved(root, made.removed, d);
   if (done !== null && contract === 2 && made.kept) {
     // the pages are written and the answer stands, whatever holding its base meets
     try {
@@ -522,6 +529,21 @@ const QUEUE_REFUSED = Object.freeze(["queue_full", "queue_not_ignored"]);
 // `sent`, the queue's mark (lib/queue.js): a change the server answered stale_base was answered,
 // one that reached nothing says itself whether it may have been sent, and over which base.
 function queued(root, tool, args, d, made = 0, { stale = false, sent = "maybe", readBase = null } = {}) {
+  // a lead is never taken later: the skill writes the person's words on a page of its own now, and
+  // the lead would then have two pages
+  if (tool === "take_leads" && !stale && sent === "maybe" && readBase !== null) {
+    // a seat's graph (a desk's folder holds no base): the storage may have taken the lead, and only
+    // the answer was lost
+    return answer(
+      `The desk server's answer did not arrive, so the lead may or may not be on the desk already. Nothing was written on this computer. It was not queued. Pull the desk (the link's pull) and look before it is put there again.${madeFirst(made)}`,
+      { state: "maybe_kept", reason: "offline" },
+      true,
+    );
+  }
+  if (tool === "take_leads") {
+    const why = stale ? "The desk changed since it was read" : "The desk server could not be reached";
+    return answer(`${why}, so no lead was put on the desk. ${NOTHING} It was not queued.${madeFirst(made)}`, { state: "refused", reason: stale ? STALE : "offline" }, true);
+  }
   // the call's own refusals (a link, a cap) come first, and are never queued; each still says
   // what queued calls were written first
   let n;

@@ -418,4 +418,4 @@ async function seed(input, deps) {
   return root === null ? result : M.namingSetAside(root, result, d.home);
 }
 
-module.exports = { BATCH, classOf, globPattern, rowsOf, seed };
+module.exports = { BATCH, BATCH_BYTES, DATED_COPY, classOf, globPattern, rowsOf, seed };

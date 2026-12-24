@@ -107,6 +107,11 @@ function shapeOk(kept) {
   );
 }
 
+// Whether something sits in the token file's place, readable or not.
+function tokenThere({ home }) {
+  return folderThere(home) && lstatOrNull(tokenFile(home)) !== null;
+}
+
 // The kept token, or null when there is none (or what is there is not one).
 function readToken({ home }) {
   if (!folderThere(home)) return null;
@@ -521,9 +526,9 @@ async function exchange({ code, verifier }, { home, request, now = nowSeconds, k
 // and kept instead, and a sign-out made while it was out stands.
 async function refresh(token, { home, request, now = nowSeconds, timeoutMs }) {
   if (!token.refresh_token) throw new LinkError("signed_out", SIGNED_OUT);
-  const form = new URLSearchParams({ grant_type: "refresh_token", client_id: CLIENT_ID, refresh_token: token.refresh_token });
   const at = token.at === undefined ? BEFORE_AT : token.at;
   const here = signedInAt(at);
+  const form = new URLSearchParams({ grant_type: "refresh_token", client_id: here.client, refresh_token: token.refresh_token });
   const out = await post(here.token, here.purpose, FORM, form.toString(), { request, timeoutMs });
   let fresh;
   try {
@@ -537,6 +542,19 @@ async function refresh(token, { home, request, now = nowSeconds, timeoutMs }) {
   if (kept.refresh_token !== token.refresh_token) return kept;
   saveToken(fresh, { home });
   return fresh;
+}
+
+// The key ended at the sign-in service, so a copy of it renews nothing: whether it answered that it
+// is. The address and the client are those the sign-in was made with.
+async function end(token, { request, timeoutMs }) {
+  if (!token.refresh_token) return false;
+  const here = signedInAt(token.at);
+  const form = new URLSearchParams({ token: token.refresh_token, client_id: here.client });
+  try {
+    return (await post(here.revoke, here.ends, FORM, form.toString(), { request, timeoutMs })).status === 200;
+  } catch {
+    return false;
+  }
 }
 
 // The token to use now: the kept one, refreshed first when it is at its end.
@@ -556,6 +574,8 @@ module.exports = {
   endMade,
   deviceKeyFile,
   dropToken,
+  end,
+  tokenThere,
   dropTokenIfStill,
   entryWithoutMac,
   entryWritten,

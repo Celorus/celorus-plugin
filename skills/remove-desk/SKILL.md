@@ -24,7 +24,7 @@ something they forbid, they win.
 1. Numbers and rows come only from a tool. The model writes sentences and never counts.
 2. A page is shown from the path the tool returns, never retyped.
 3. A refusal names its valid values. A tool that cannot run says so in one sentence, and the skill stops.
-4. Nothing is sent but the usage line to Celorus, when connected: which skill ran and how it ended. A mail stops at a draft.
+4. No mail, message or invite is sent: a mail stops at a draft. When connected, Celorus gets only what a step here asks of it: the pages and words of a change, a name to look up, and the copy of the desk for the person's own drive if they connected one.
 5. Every change ends in the desk's own history.
 6. The seat must be known before anything is written.
 
@@ -79,7 +79,7 @@ From the answer, never from a count or a list of your own:
 Then say this once, as it is: "If this desk was signed in to Celorus through the link, sign
 out with the link's `sign_out`, and disconnect the desk's storage on your Celorus account
 page; where the desk is kept on Drive, the account page of that Drive lists Celorus's access
-too. The folder in your Drive and its pages stay yours."
+too. The folder in your Drive, with the copy of your desk, stays yours."
 
 Then say this once too, as it is: "Research briefs are kept on this computer in
 `~/.celorus/briefs/`, one page for each lead and day, apart from every desk, so taking a desk down

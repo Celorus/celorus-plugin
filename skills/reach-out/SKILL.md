@@ -17,7 +17,7 @@ why now, the first two sentences, and what not to say.
 1. Numbers and rows come only from a tool. The model writes sentences and never counts.
 2. A page is shown from the path the tool returns, never retyped.
 3. A refusal names its valid values. A tool that cannot run says so in one sentence, and the skill stops.
-4. Nothing is sent but the usage line to Celorus, when connected: which skill ran and how it ended. A mail stops at a draft.
+4. No mail, message or invite is sent: a mail stops at a draft. When connected, Celorus gets only what a step here asks of it: the pages and words of a change, a name to look up, and the copy of the desk for the person's own drive if they connected one.
 5. Every change ends in the desk's own history.
 6. The seat must be known before anything is written.
 
@@ -56,8 +56,8 @@ A sentence a tool supplies is said as it was served. A company or a person our d
   by `page`. A path is never read aloud. If the harness cannot show a file, say the `page` in
   one line.
 
-For a lead Celorus gave this seat, read our brief on them and put them on the desk first, as
-`../day-open/todays-leads.md` says.
+For a lead Celorus gave this seat, read our brief on them and put them on the desk first:
+open the `todays-leads` skill and do as it says.
 
 ## The reach-out card
 
@@ -92,12 +92,14 @@ before the first call or mail. The card is made only in a chat signed in to our 
 call to the record has come back with data, as `research-lead` makes it. In a chat not signed
 in to our data, make no card and say nothing from our data: say that `research-lead` makes
 the company card once this session is signed in to our data. Signed in, when the firm page carries no card yet (no
-`record_card_on` in its header), or the seat asks for it again: through `make`, call
-`write_firm_card` with `seat`,
-the seat's handle; `firm`, the firm page's file name; and `company`, the company's name as the
+block under `## From our data`, or `## On the record` on an older page; the day in its header
+alone is no card), or the seat asks for it again: through `make`, call `write_firm_card` with
+`seat`, the seat's handle; `firm`, the firm page's file name; and `company`, the company's name as the
 lead gives it, and nothing else. The desk server reads the record for the card itself and writes
 it on the firm page, making the page new when the desk has none. Show the firm page from the
 path the answer gives, and say one line at most. The card says the day the record was read.
+Refused with `no_access`, make no card, say nothing of it, and go on: the brief already holds
+what the record says.
 
 For a person or a family, make no card. Say only that a company card is made for a company
 lead: the card makes no lookup by a person's name, no list of candidates and no comparison of names.
@@ -175,6 +177,8 @@ sees what was written. Follow these as they say:
 - "This seat's desk holds no read of its storage that the link can trust" (a seat's graph): call `celorus-link`'s `pull`, then make the change again. A pull refused for pages changed on this computer names them: say them, and change nothing by hand.
 - "This seat's storage holds no desk yet" (a seat's graph): call `celorus-link`'s `seed`, then make the change again.
 - Any other answer: say it as it came; where it says nothing was written, stop that change.
+- After this skill's last change: call `celorus-link`'s `save` once, with `desk`. It copies the desk
+  to the person's own drive. Say only the words it gives for the person.
 
 ## Never
 

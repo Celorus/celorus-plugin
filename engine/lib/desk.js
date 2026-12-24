@@ -646,7 +646,7 @@ function markdownUnder(dir) {
       continue;
     }
     if (!st.isDirectory()) continue;
-    const id = `${st.dev}:${st.ino}`;
+    const id = folderId(file);
     if (seen.has(id)) {
       links.push(alreadyRead(rel, seen.get(id)));
       continue;
@@ -657,10 +657,11 @@ function markdownUnder(dir) {
   return { rels: out.sort(comparePaths), folders, links: links.sort((a, b) => comparePaths(a.rel, b.rel)) };
 }
 
-// A folder's device and inode as one key, or null when stat cannot say.
+// A folder's device and inode as one key, or null when stat cannot say. As a BigInt: Windows numbers
+// a file past 2^53, where a JavaScript number rounds and two folders would read as one.
 function folderId(folder) {
   try {
-    const st = fs.statSync(folder);
+    const st = fs.statSync(folder, { bigint: true });
     return `${st.dev}:${st.ino}`;
   } catch {
     return null;
@@ -682,7 +683,7 @@ function isMapping(value) {
 // hand it a disk that ignores case, or one that keeps it, on whichever disk the test runs.
 function diskAt(dir) {
   return {
-    lstat: (rel) => fs.lstatSync(path.join(dir, ...rel.split("/"))),
+    lstat: (rel) => fs.lstatSync(path.join(dir, ...rel.split("/")), { bigint: true }),
     read: (rel) => readPage(dir, rel),
   };
 }

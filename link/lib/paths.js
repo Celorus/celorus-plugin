@@ -111,7 +111,7 @@ const DOT_FILES = Object.freeze([".gitkeep"]);
 // when it finds one left over (render/files.js SPARE): an answer may name one in any folder the
 // engine writes in.
 const SPARE = /^\.celorus-spare-[0-9a-f]{16}\.tmp$/u;
-const INSTRUCTION_FILES = Object.freeze(["agent.md", "agents.md", "agents.override.md", "claude.md", "claude.local.md", "crush.md", "gemini.md", "qwen.md", "warp.md"]);
+const { INSTRUCTION_FILES } = require("../../engine/lib/barred.js");
 const ODD_NAME = /[:\\]|[. ]$|~[0-9]+(\.|$)|\p{Default_Ignorable_Code_Point}|\p{Cc}/u;
 
 function writable(rel, { folder = false } = {}) {
@@ -301,4 +301,4 @@ function badPath(rel) {
   return new LinkError("path", `${JSON.stringify(rel)} is not a path the desk server takes. Nothing was sent.`);
 }
 
-module.exports = { CAPS, NEVER_SENT, ODD_NAME, SPARE, TOO_BIG, WRITE_FILES, backIn, commonWritable, engineLines, fold, graphWritable, ignoreLines, ignoresSeat, neverSent, ownFile, writable, badPath, linkInside, looksLikeText, lstatOrNull, renameOver, pathOk, readBytes, standing, textOf, tooBig };
+module.exports = { CAPS, INSTRUCTION_FILES, NEVER_SENT, ODD_NAME, SPARE, TOO_BIG, WRITE_FILES, backIn, commonWritable, engineLines, fold, graphWritable, ignoreLines, ignoresSeat, neverSent, ownFile, writable, badPath, linkInside, looksLikeText, lstatOrNull, renameOver, pathOk, readBytes, standing, textOf, tooBig };

@@ -21,7 +21,7 @@ black box.
 1. Numbers and rows come only from a tool. The model writes sentences and never counts.
 2. A page is shown from the path the tool returns, never retyped.
 3. A refusal names its valid values. A tool that cannot run says so in one sentence, and the skill stops.
-4. Nothing is sent but the usage line to Celorus, when connected: which skill ran and how it ended. A mail stops at a draft.
+4. No mail, message or invite is sent: a mail stops at a draft. When connected, Celorus gets only what a step here asks of it: the pages and words of a change, a name to look up, and the copy of the desk for the person's own drive if they connected one.
 5. Every change ends in the desk's own history.
 6. The seat must be known before anything is written.
 
@@ -71,6 +71,10 @@ A sentence a tool supplies is said as it was served. A company or a person our d
 
 ## Find the desk
 
+Whether there is a desk, and which, is what the text this chat started with says: do not look
+again. When a desk was made in this chat, the folder changed or no such text came, ask the desk
+tools, never the computer: call `check_desk` once. Run no command to look further.
+
 The desk folder is the one named by `CELORUS_DESK`, or else the first folder found by
 walking up from the working directory that holds a `celorus` entry of any kind: the walk
 never passes that folder to reach a desk above, a folder whose entry is not a plain desk is
@@ -85,8 +89,9 @@ If `celorus/desk.md` is missing, the desk is on layout 1: read and write it as
 
 ## What you read
 
-- Today's leads, from the connection to our data, as `../day-open/todays-leads.md` says: they come
-  after the follow-ups and replies due, in the order they came, each with its `why_now`.
+- Today's leads, from the connection to our data: open the `todays-leads` skill
+  before you read them, and do as it says. They come after the follow-ups and replies due, in the
+  order they came, each with its `why_now`.
 - `celorus/queues/supplied.md`: rows in state `new`, `researched` or `contacted`. On a seat's graph,
   leave out a row an old nightly run made, its `list` `icp-record` and its `seat` `·`, unless the
   tool's answer holds it.
@@ -250,7 +255,9 @@ already yours", "Ordering today's calls"). Never name a tool or a path to the us
 ## When the desk tools cannot run
 
 `celorus-desk` is the local server this plugin starts on this machine, and it serves the desk
-tools. Before its first write, this skill calls `check_desk` once, so it knows the desk tools
+tools. When `desk_count` has answered in this run, that is the proof that they answer: call no
+`check_desk`. Only where it was not called, and before its first write, this skill calls
+`check_desk` once, so it knows the desk tools
 answer before anything is written; a refusal is an answer. When a desk tool is missing or not
 running before the skill's writing starts, nothing is written and the skill's whole reply is the
 sentence below; no page or answer is made from this skill's text in place of the tools:
@@ -305,31 +312,8 @@ sees what was written. Follow these as they say:
 - "This seat's desk holds no read of its storage that the link can trust" (a seat's graph): call `celorus-link`'s `pull`, then make the change again. A pull refused for pages changed on this computer names them: say them, and change nothing by hand.
 - "This seat's storage holds no desk yet" (a seat's graph): call `celorus-link`'s `seed`, then make the change again.
 - Any other answer: say it as it came; where it says nothing was written, stop that change.
-
-## Last step: the usage line
-
-When this skill's work is done, and before the reply's last line, send Celorus the usage line, or
-skip it, as below. It is never a reason this skill cannot finish, and the reply says nothing of it.
-
-- On a seat's graph, as *Where the desk's pages are* says, skip the call: a desk we host for the
-  firm does not send the usage line yet.
-- Read `pulse:` in `celorus/motion-spec.md`. When it says `pulse: off`, skip the call. A motion spec
-  with no `pulse:` line reads as on.
-- `desk_pulse` is served by the same server as the record's other tools (on Claude Code,
-  `celorus-data`), never by the desk tools' server (`celorus-desk`). A `desk_pulse` listed by its
-  name only, to be loaded when it is used, is present: load it before the call. When this session
-  has no `desk_pulse` tool, or a call to the record in this run was refused as not signed in,
-  skip the call.
-- When this run has no `check_desk` answer, call `check_desk` for it, read-only (leave `record`
-  out). When that refuses or cannot run, or its answer has no `desk_id`, skip the call.
-- Otherwise call `desk_pulse` with these fields and no others: `skill`, `outcome_class`, `desk_id`,
-  `pack_version`. `skill` is `triage`. `outcome_class` is `completed` when the work was done,
-  `stopped_by_user` when the person stopped it, `nothing_to_do` when there was nothing to do,
-  `refused` when a refusal ended it, and `error` when a tool could not run. `desk_id` and
-  `pack_version` are the `desk_id` and `plugin_version` of this run's `check_desk` answer, as they
-  came. Never send `duration_bucket`: no desk tool gives this run's time.
-- Whatever it answers, or if it fails, say nothing about it, never ask the person to sign in for it,
-  and never call it again in this run.
+- After this skill's last change: call `celorus-link`'s `save` once, with `desk`. It copies the desk
+  to the person's own drive. Say only the words it gives for the person.
 
 ## Never
 
@@ -338,6 +322,6 @@ skip it, as below. It is never a reason this skill cannot finish, and the reply 
 - Never invent a reason, an event or a date to justify a rank.
 - Never present a handle-with-care row as a prospect or attach a pitch to it.
 - Never skip the dedupe.
-- Never send anything but the usage line, as *Last step: the usage line* says.
+- Never send anything but what the house rules name.
 
 **Next:** `research-lead`, on the first row that has no page yet or whose page is older than its clock allows (a day for money in motion, a week for a reason to call, a month otherwise).

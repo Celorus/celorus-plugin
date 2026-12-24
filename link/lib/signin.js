@@ -47,13 +47,14 @@ function authorizeUrl({ challenge, state }) {
 // (DESK-257). It is the pool's own sign-out in the form that needs only the client's one
 // registered return address: it ends the browser's sign-in there, then shows the sign-in page.
 function logoutUrl(at) {
+  const { client, scope, logout } = signedInAt(at);
   const query = new URLSearchParams({
-    client_id: CLIENT_ID,
+    client_id: client,
     response_type: "code",
     redirect_uri: REDIRECT_URI,
-    scope: SCOPE,
+    scope,
   });
-  return `${signedInAt(at).logout}?${query}`;
+  return `${logout}?${query}`;
 }
 
 function sameState(given, state) {

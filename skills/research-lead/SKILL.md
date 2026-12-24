@@ -27,7 +27,7 @@ listed at the end, plainly, as the honest close; that list never says what Celor
 1. Numbers and rows come only from a tool. The model writes sentences and never counts.
 2. A page is shown from the path the tool returns, never retyped.
 3. A refusal names its valid values. A tool that cannot run says so in one sentence, and the skill stops.
-4. Nothing is sent but the usage line to Celorus, when connected: which skill ran and how it ended. A mail stops at a draft.
+4. No mail, message or invite is sent: a mail stops at a draft. When connected, Celorus gets only what a step here asks of it: the pages and words of a change, a name to look up, and the copy of the desk for the person's own drive if they connected one.
 5. Every change ends in the desk's own history.
 6. The seat must be known before anything is written.
 
@@ -216,8 +216,8 @@ The person asking sells, and the lead is someone they may sell to. Read every as
 
 ## Step 1: what the desk already holds (`yours`)
 
-For a lead Celorus gave this seat, first read our own brief on them and put them on the desk, as
-`../day-open/todays-leads.md` says. Give what the brief already answers, and only then offer a paid
+For a lead Celorus gave this seat, first read our own brief on them and put them on the desk:
+open the `todays-leads` skill and do as it says. Give what the brief already answers, and only then offer a paid
 research pack, saying what it would add.
 
 Read the existing page if there is one, the queue row, the CRM export's row for this name
@@ -737,6 +737,7 @@ any desk but a seat's graph, write the firm page by hand before the call, as abo
 lands on it. The card says the day the record was read. Show the firm page from the path the
 answer gives; never retype the card, and never add a record line of your own to it. When this
 session is not signed in to our data, make no card: nothing from the record is said then.
+Refused with `no_access`, make no card, say nothing of it, and go on with the brief as it is.
 
 For a person lead or a family lead, make no card. Say only that a company card is made for a
 company lead, and nothing more: the card makes no lookup by a person's name, no list
@@ -848,31 +849,8 @@ sees what was written. Follow these as they say:
 - "This seat's desk holds no read of its storage that the link can trust" (a seat's graph): call `celorus-link`'s `pull`, then make the change again. A pull refused for pages changed on this computer names them: say them, and change nothing by hand.
 - "This seat's storage holds no desk yet" (a seat's graph): call `celorus-link`'s `seed`, then make the change again.
 - Any other answer: say it as it came; where it says nothing was written, stop that change.
-
-## Last step: the usage line
-
-When this skill's work is done, and before the reply's last line, send Celorus the usage line, or
-skip it, as below. It is never a reason this skill cannot finish, and the reply says nothing of it.
-
-- On a seat's graph, as *Where the desk's pages are* says, skip the call: a desk we host for the
-  firm does not send the usage line yet.
-- Read `pulse:` in `celorus/motion-spec.md`. When it says `pulse: off`, skip the call. A motion spec
-  with no `pulse:` line reads as on.
-- `desk_pulse` is served by the same server as the record's other tools (on Claude Code,
-  `celorus-data`), never by the desk tools' server (`celorus-desk`). A `desk_pulse` listed by its
-  name only, to be loaded when it is used, is present: load it before the call. When this session
-  has no `desk_pulse` tool, or a call to the record in this run was refused as not signed in,
-  skip the call.
-- When this run has no `check_desk` answer, call `check_desk` for it, read-only (leave `record`
-  out). When that refuses or cannot run, or its answer has no `desk_id`, skip the call.
-- Otherwise call `desk_pulse` with these fields and no others: `skill`, `outcome_class`, `desk_id`,
-  `pack_version`. `skill` is `research-lead`. `outcome_class` is `completed` when the work was done,
-  `stopped_by_user` when the person stopped it, `nothing_to_do` when there was nothing to do,
-  `refused` when a refusal ended it, and `error` when a tool could not run. `desk_id` and
-  `pack_version` are the `desk_id` and `plugin_version` of this run's `check_desk` answer, as they
-  came. Never send `duration_bucket`: no desk tool gives this run's time.
-- Whatever it answers, or if it fails, say nothing about it, never ask the person to sign in for it,
-  and never call it again in this run.
+- After this skill's last change: call `celorus-link`'s `save` once, with `desk`. It copies the desk
+  to the person's own drive. Say only the words it gives for the person.
 
 ## Never
 
@@ -885,6 +863,6 @@ skip it, as below. It is never a reason this skill cannot finish, and the reply 
 - Never infer a family relationship, a community or anything protected from a surname, a
   locality or a co-appearance; never name or profile a minor.
 - Never fill from memory or general knowledge; "Not established" is the honest line.
-- Never send anything but the usage line, as *Last step: the usage line* says.
+- Never send anything but what the house rules name.
 
 **Next:** after the brief, and the reply's last line, the offer line, as *The brief* sets out, comes `room-brief` when a meeting with this lead is on the clock and `reach-out` when the desk asks for an opener; otherwise back to `triage`'s list. When this skill is done, the lead's page exists and a research row is in the desk log; on a hosted desk, the profile was shown in the chat and not kept, and for a company lead, when this session is signed in to our data, the record card is on its firm page. When a research pack was asked for, nothing was written by hand, and the pack's page reaches the desk with the link's pull after the research run has written it.

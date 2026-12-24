@@ -35,7 +35,7 @@ never invent what a company has on record: both are read from the tools and the 
 1. Numbers and rows come only from a tool. The model writes sentences and never counts.
 2. A page is shown from the path the tool returns, never retyped.
 3. A refusal names its valid values. A tool that cannot run says so in one sentence, and the skill stops.
-4. Nothing is sent but the usage line to Celorus, when connected: which skill ran and how it ended. A mail stops at a draft.
+4. No mail, message or invite is sent: a mail stops at a draft. When connected, Celorus gets only what a step here asks of it: the pages and words of a change, a name to look up, and the copy of the desk for the person's own drive if they connected one.
 5. Every change ends in the desk's own history.
 6. The seat must be known before anything is written.
 
@@ -63,15 +63,16 @@ A sentence a tool supplies is said as it was served. A company or a person our d
 ## First, where they are
 
 - **Called on by name, with no other ask** ("Milan", "hi Milan", "Celorus?", or the name the
-  desk gave its assistant): use the answer under *Orient* below and follow its next-step rule.
-  On a desk, speak in the voice of the desk's soul page, read with `read_soul` if this session
-  has not read it. Make the honesty-rules call and then the served-list call, in that order,
-  and no other call to the record. The reply says nothing of what the record holds.
+  desk gave its assistant): answer shortly, as the text this chat started with says, and
+  end with the next step that text gives, in its words ("Say 'Milan, open my day.'" where it gives
+  none). On a desk where no such text came, read it with `read_soul`. Make no call to our server.
+  The reply says nothing of what the record holds, and never says whether the person is signed in:
+  nothing was tried.
 - **Asked to set up this workspace, and no desk here** (no `celorus/index.md` found by walking
   up from the working directory, and `CELORUS_DESK` unset): use `install-desk`.
 - **Asked to open the day on a desk where it is still unopened**: use `day-open`.
-- **Asked about a lead Celorus gave them, or to add today's leads to the desk**: do it as
-  `../day-open/todays-leads.md` says.
+- **Asked about a lead Celorus gave them, or to add today's leads to the desk**: use
+  `todays-leads`.
 - **They named a company or a person**: "what do you have on <company>?" gets that company's
   research, from `research-lead`, never a menu of reports. The record door takes it if
   the ask is a report or a figure; `research-lead` if the ask is to research them: "who is this", "research <name>",
@@ -150,9 +151,10 @@ subdomains or internal fields.
 
 ### 1. Orient: what can Celorus do?
 
-When the user opens cold or asks what Celorus can do, make the honesty-rules call above
-before anything else (it is the sign-in test), then call **`list_capabilities()`**. If that
-returns the sales-desk menu, open with its summary. Give each group a short line. End with
+When the user asks what Celorus can do, or opens cold without calling on anyone by name, call
+**`list_capabilities()`** and nothing else of the server's. Its answer is the sign-in test here:
+read it as *When this session is not signed in to our data* below says. The honesty-rules call above
+waits for record work. If the answer is the sales-desk menu, open with its summary. Give each group a short line. End with
 only the linked next step from the menu. When the user only wants to begin on an existing desk
 and the day is still unopened, end with "Say 'Milan, open my day.'" instead. Save the job titles,
 benefits, examples and starting words for when the user asks about a job.
@@ -166,7 +168,7 @@ draft needs the desk head. A listed job tells you nothing about this person's ac
 Run a hosted action only when the chat has its tool and the user asks for it. Never show
 tool names or list reports on a general capabilities question.
 
-If the honesty-rules call settles that this session is not signed in to our data, follow
+If that answer settles that this session is not signed in to our data, follow
 *When this session is not signed in to our data* below for any ask of the record. If the
 sales-desk menu is unavailable, say "Milan helps you run your sales day." Offer the next
 step the local desk supports: set up the desk or ask "Milan, open my day." Give no list of
@@ -294,8 +296,6 @@ not sign in, do not ask again unless they ask to connect: say "Still not signed 
 
 When *When this session is not signed in to our data* has stopped (a "no", no answer, or still not signed in), say
 the usage sentence after it, on every lane, in the same words, with no link and no verb that
-promotes. On a seat's graph (`celorus/desk.md` says `layout_version: 3`): "When connected, the
-pack tells Celorus which of its skills ran and how they ended, never what they contained; a desk
-we host for your firm does not send it yet." On any other desk, or with no desk found: "When
-connected, the pack tells Celorus which of its skills ran and how they ended, never what they
-contained; set `pulse: off` in your desk's `celorus/motion-spec.md` to stop it."
+promotes: "When you're connected, our server keeps a line for each call: your account and app, which
+action, when, how it ended and whose data it read, never what your desk holds. It also keeps a
+name you look up that we have nothing on."

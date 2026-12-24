@@ -15,6 +15,7 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
 const { Refusal } = require("../lib/refusal.js");
 const { refuseLinkedRoot } = require("../lib/linkedroot.js");
 const { parseHeader, HeaderError, writtenAsFloat } = require("../lib/header.js");
@@ -772,6 +773,53 @@ function emptyFolders() {
 // The Obsidian settings files obsidian.md writes, each [path, text].
 function obsidianBlocks() {
   return [...readText(OBSIDIAN).matchAll(BLOCK)].map((m) => [m[1], m[2]]);
+}
+
+// What a graph shows on a desk where nobody chose it: what we wrote until 0.23.85, in celorus/ and,
+// with a day view, in the folder above it, and what Obsidian writes for itself.
+const colours = (pairs) => pairs.map(([query, rgb]) => ({ query, color: { a: 1, rgb } }));
+const graphsNotChosen = (today) => [
+  { search: "[type:person] OR [type:family] OR [type:firm] OR [type:seat]", showOrphans: true, hideUnresolved: true, colorGroups: today.colorGroups },
+  {
+    search: "path:celorus/people OR path:celorus/families OR path:celorus/firms OR path:celorus/seats",
+    showOrphans: false,
+    hideUnresolved: true,
+    colorGroups: colours([
+      ["path:celorus/families", 1399403],
+      ["path:celorus/people", 12683297],
+      ["path:celorus/firms", 4868680],
+      ["path:celorus/seats", 4171451],
+    ]),
+  },
+  { search: "", showOrphans: true, hideUnresolved: false, colorGroups: [] },
+];
+
+// The text of a settings file a desk has, brought up to today's: a graph nobody chose shows what
+// today's shows, and a bookmark we wrote as a list of pages opens as a graph. Everything else in
+// the file stays as the person has it (the zoom, the layout, their own bookmarks). null when there
+// is nothing to bring up to date, or the file, read by `read`, is not one Obsidian would read.
+function settingNow(rel, read) {
+  const kind = path.posix.basename(rel, ".json");
+  if (kind !== "graph" && kind !== "bookmarks") return null;
+  const today = JSON.parse(obsidianBlocks().find(([block]) => block === `celorus/.obsidian/${kind}.json`)[1]);
+  let have;
+  try {
+    have = JSON.parse(read());
+  } catch {
+    return null;
+  }
+  if (have === null || typeof have !== "object") return null;
+  if (kind === "graph") {
+    const same = (was) => Object.keys(was).every((key) => isDeepStrictEqual(have[key], was[key]));
+    if (!graphsNotChosen(today).some(same)) return null;
+    const { search, showOrphans, hideUnresolved, colorGroups } = today;
+    return JSON.stringify({ ...have, search, showOrphans, hideUnresolved, colorGroups }, null, 2);
+  }
+  if (!Array.isArray(have.items)) return null;
+  const graphOf = (item) =>
+    today.items.find((now) => item && item.type === "search" && item.title === now.title && `(${item.query}) -path:"merges/"` === now.options.search);
+  if (!have.items.some(graphOf)) return null;
+  return JSON.stringify({ ...have, items: [today.items[0], ...have.items.map((item) => graphOf(item) || item)] }, null, 2);
 }
 
 function fill(template, values) {
@@ -1546,12 +1594,14 @@ function writeModelPagesAndSettings(run, modelDir, packDir) {
     if (!CHANGES.test(name)) run.write(`celorus/model/${name}`, readText(path.join(packDir, name)));
   }
   if (run.changed.size > before) run.notes.push("The model pages in model/ are refreshed from the plugin.");
-  // Byte for byte as obsidian.md writes them, and only where missing: a setting the person
-  // changed is theirs.
-  const added = obsidianBlocks().filter(([rel]) => !isFile(at(run.desk, rel)));
-  for (const [rel, body] of added) run.write(rel, body);
-  if (added.length) {
-    run.notes.push("Obsidian settings are added: shut Obsidian before saying yes, or it writes over them when it closes.");
+  // Byte for byte as obsidian.md writes them where missing, and brought up to them where nobody
+  // changed them: a setting the person changed is theirs.
+  const settings = obsidianBlocks()
+    .map(([rel, body]) => [rel, isFile(at(run.desk, rel)) ? settingNow(rel, () => readText(at(run.desk, rel))) : body])
+    .filter(([, text]) => text !== null);
+  for (const [rel, text] of settings) run.write(rel, text);
+  if (settings.length) {
+    run.notes.push("Obsidian settings are added or brought up to date: shut Obsidian before saying yes, or it writes over them when it closes.");
   }
   const ignore = path.join(run.desk, ".gitignore");
   const have = isFile(ignore) ? V.splitLines(readText(ignore)) : [];
@@ -2071,6 +2121,7 @@ module.exports = {
   PLUGIN_MODEL,
   UpdateStopped,
   obsidianBlocks,
+  settingNow,
   repoint,
   flatten,
   dumpPage,

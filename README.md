@@ -93,11 +93,10 @@ the Celorus plugin" in the Code tab: your AI asks for your yes and does it.
 Your workspace is plain text on your own computer. Milan never sends a mail, changes your CRM
 or books a meeting without your say-so.
 
-The plugin carries no tracker. With your Celorus account connected, the workday skills on a
-desk on your own computer send one line as each run ends: which skill ran, how it ended,
-the desk's id and the plugin version, never what the run read or wrote. Set
-`pulse: off` in your desk's `celorus/motion-spec.md` to stop it. A desk we host for your
-firm does not send it yet.
+The plugin carries no tracker. With your Celorus account connected, our server keeps a
+line for each call: your account and app, which action, when, how it ended and whose data
+it read, never what your desk holds. It also keeps a name you look up that we have
+nothing on.
 
 What reaches Celorus and your AI tool is at [celorus.com/trust](https://celorus.com/trust)
 and [celorus.com/privacy](https://celorus.com/privacy).

@@ -19,12 +19,12 @@
 # its seat in its desk.md; that seat is used and its handle never said, since a handle the set-up
 # page made carries the seat's number.
 # Ends by itself (DESK-276): starts no background child, reads no stdin (it is closed at once, so
-# no program here can wait on it), runs the one outside program it asks (the Node.js version) under
-# a bound where the machine has GNU timeout, and the walk up from the working folder is capped in
-# steps and in seconds. hooks.json gives the hook 10 seconds. The walk stops at 6 and Node.js gets
+# no program here can wait on it), runs Node.js (its version, then how Milan speaks here) under a
+# bound where the machine has GNU timeout or Perl, and the walk up from the working folder is capped
+# in steps and in seconds. hooks.json gives the hook 10 seconds. The walk stops at 6 and Node.js gets
 # what is left of a 9 second budget (at least 1), so a start whose walk stops on the clock is done
-# by 9 seconds, 10 at the most. Two things have no bound: the Node.js question where the machine
-# has no GNU timeout, and one folder step that the disk is slow to answer.
+# by 9 seconds, 10 at the most. Two things have no bound: Node.js where the machine has
+# neither GNU timeout nor Perl, and one folder step that the disk is slow to answer.
 set -u
 # Bash takes the start value of SECONDS from the environment; the hook's clock starts here.
 SECONDS=0
@@ -37,12 +37,14 @@ WALK_STEPS=256
 
 # bounded SECONDS COMMAND ARGUMENT...: COMMAND, found by the PATH and run by that absolute path
 # only (an empty PATH entry or a "." would answer with a file in the working folder, which is never
-# run), under GNU timeout when the PATH has one, else alone. A timeout in a folder named Windows is
+# run), under GNU timeout when the PATH has one, else under Perl's alarm (a Mac has Perl and no GNU
+# timeout), else alone. Perl reads the program's words and passes them on, so a child the program
+# leaves behind holds nothing this hook waits for. A timeout in a folder named Windows is
 # Windows' own program of that name, and BusyBox's takes other arguments, so neither is used.
 # --foreground keeps timeout in the hook's own process group. The bound ends the program it
 # started, and kills it one second later (--kill-after=1) if it ignores the first signal. A
 # version manager's shim (Volta and the like) runs Node.js as a child of its own, which the bound
-# does not reach and which may outlive it: that case is unbounded.
+# does not reach and which may outlive it: under GNU timeout that case is unbounded.
 bounded() {
   local secs="$1" prog tm
   shift
@@ -52,8 +54,11 @@ bounded() {
   tm="$(command -v timeout 2>/dev/null)" || tm=""
   case "$tm" in /*) ;; *) tm="" ;; esac
   case "$(readlink "$tm" 2>/dev/null)" in *busybox*) tm="" ;; esac
+  case "$tm" in */[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/*) tm="" ;; esac
+  [ -n "$tm" ] || [ ! -x /usr/bin/perl ] || tm=alarm
   case "$tm" in
-    ""|*/[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/*) "$prog" "$@" ;;
+    "") "$prog" "$@" ;;
+    alarm) /usr/bin/perl -e 'my $s = shift; my $p; $SIG{ALRM} = sub { kill 9, $p; exit 124 }; $p = open(my $o, "-|", @ARGV) or exit 127; alarm $s; print while <$o>; close $o; exit($? ? 1 : 0)' "$secs" "$prog" "$@" ;;
     *) "$tm" --foreground --kill-after=1 "$secs" "$prog" "$@" ;;
   esac
 }
@@ -317,6 +322,7 @@ NAME="Milan"
 RECORD_LINE="To read from our data, sign in to Celorus if you have not: in the Claude app, connect Celorus and your browser opens the Celorus sign-in, and in Claude Code, sign in to celorus-data by asking Claude to start the sign-in and give you the link."
 # How Milan speaks before there is a desk, where no desk says it: the first lines of the soul
 # (engine/soul/default.js) as they stand, and when they hold. hooks.json's Windows line says the same.
+NO_DESK="There is no desk in this folder or in one above it."
 VOICE="When the person calls Milan, or asks about Celorus, leads, the desk or selling, speak to them as this says: Milan is your work companion. She is curious and warm, plain-spoken, and brave enough to say what she sees. She looks after the people on the desk before anything else. She counts nothing herself, cites what she says, and says when she does not know. Asked whether you are Claude, say yes. In any other chat, work as you always do and never bring Milan up."
 # DESK-384: what Milan does and how to start, shown to the person (a top-level systemMessage, which
 # the app shows; additionalContext reaches only the model). hooks.json runs the hook with the word
@@ -339,6 +345,37 @@ link_signed_in() {
 # spelled out so no locale widens the range. Anything else reads as none.
 plain_handle() {
   case "$1" in ''|*[!abcdefghijklmnopqrstuvwxyz0123456789-]*) printf '' ;; *) printf '%s' "$1" ;; esac
+}
+
+# plain_name NAME: NAME when it is at most 60 letters of any language, digits, spaces and
+# . , & ' ( ) -, else nothing: a desk's files can come from elsewhere, and the app reads what is said
+# here (AGN-21). Read by bytes, so no locale matters: each character's number is worked out, and the
+# blocks that hold no letters (marks, symbols, pictures, private and unseen characters) are refused;
+# the two joiners Indian names are written with (8204, 8205) stay.
+plain_name() {
+  printf '%s' "$1" | LC_ALL=C awk '
+    function see(c) {
+      n++
+      if (c < 128 ? !index(ok, sprintf("%c", c)) : c < 192 || c == 215 || c == 247 ||
+        c >= 8192 && c < 11264 && c != 8204 && c != 8205 || c >= 11776 && c < 11904 ||
+        c >= 12288 && c < 12352 && c != 12293 || c >= 55296 && c < 63744 ||
+        c >= 65024 && c < 65136 || c == 65279 || c >= 65280 && c < 65313 || c >= 65504 && c < 65536 ||
+        c >= 126976 && c < 131072 || c >= 917504) bad = 1
+    }
+    BEGIN {
+      for (i = 1; i < 256; i++) num[sprintf("%c", i)] = i
+      ok = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,&()-\047"
+    }
+    {
+      for (i = 1; i <= length($0); i++) {
+        b = num[substr($0, i, 1)]
+        if (left ? b < 128 || b > 191 : b > 127 && b < 194 || b > 244) bad = 1
+        if (left) { c = c * 64 + b - 128; if (--left == 0) see(c) }
+        else if (b < 128) see(b)
+        else { left = b < 224 ? 1 : b < 240 ? 2 : 3; c = b - (b < 224 ? 192 : b < 240 ? 224 : 240) }
+      }
+      if (NR == 1 && !bad && !left && n <= 60) print
+    }'
 }
 
 # look_up WALK: masked()'s look-up of one spelling of the path, part by part from the top, each part
@@ -512,19 +549,19 @@ ${RECORD_LINE}"
   exit 0
 elif [ "$found" -ne 0 ]; then
   if link_signed_in; then
-    emit "${NAME} here. Say '${NAME}, open my day' to see today's leads, or '${NAME}, what can you do?' first.${node_note} ${VOICE}
+    emit "${NAME} here. Say '${NAME}, open my day' to see today's leads, or '${NAME}, what can you do?' first.${node_note} ${NO_DESK} ${VOICE}
 ${RECORD_LINE}"
   else
     # The opening line already asks to sign in, so RECORD_LINE is not added: one sign-in ask on a
     # fresh machine (the user-testing walk's check 1 found two on 0.23.53).
-    emit "${NAME} here. Celorus is installed. Sign in (it is free) and say '${NAME}, set up my desk'.${node_note} ${VOICE}"
+    emit "${NAME} here. Celorus is installed. Say '${NAME}, open my day' to start: I'll open the Celorus sign-in, which is free.${node_note} ${NO_DESK} ${VOICE}"
   fi
   exit 0
 fi
 
 stamps="$desk/celorus/desk.md"
 [ -f "$stamps" ] || stamps="$desk/celorus/index.md"
-desk_name="$(frontmatter_value "$stamps" desk)"
+desk_name="$(plain_name "$(frontmatter_value "$stamps" desk)")"
 desk_id="$(plain_handle "$(frontmatter_value "$stamps" desk_id)")"
 # A desk that sets its own assistant_name is greeted with no name: the engine reads and says it.
 # The hook greets only when every assistant_name line in the header, at any indentation, is one the
@@ -630,6 +667,9 @@ today="$(date +%F)"
 board="not yet opened"
 if [ -f "$boards/${today}.md" ]; then
   opened="$(frontmatter_value "$boards/${today}.md" opened_at)"
+  # said only when it reads as a time, with or without its date and its zone (AGN-21)
+  a_time='^([0-9]{4}-[0-9]{2}-[0-9]{2}[T ])?[0-9]{1,2}:[0-9]{2}(:[0-9]{2}([.][0-9]{1,6})?)?(Z|[+-][0-9]{2}:?[0-9]{2})?$'
+  [[ $opened =~ $a_time ]] || opened=""
   board="opened${opened:+ at ${opened}}"
 fi
 
@@ -666,12 +706,20 @@ else
   next="say '${by_name}order my calls'"
 fi
 
+# How Milan speaks on this desk, in the engine's own words (engine/soul/start.js); when it cannot
+# say, the tool that reads it is named instead.
+voice="" left=$((9 - SECONDS))
+[ "$left" -le 4 ] || left=4
+[ -n "$node_note" ] || [ "$left" -lt 1 ] ||
+  voice="$(bounded $left node "${0%/*}/../engine/soul/start.js" "$desk" "$seat" 2>/dev/null </dev/null)" || voice=""
+[ -n "$voice" ] || voice="Before your first answer, read how you speak on this desk with the read_soul tool."
+
 # On a seat's graph the path is said with its seat hidden, whichever way the seat was found.
 graph_seat=""
 [ "$graph" -eq 1 ] && graph_seat="$seat"
-emit "${greeting}A Celorus desk is installed at $(masked "$desk" "$desk" "$graph_seat") for ${desk_name:-this desk}: ${seat_line}.${node_note}
+emit "${greeting}A Celorus desk is installed at $(masked "$desk" "$desk" "$graph_seat") for ${desk_name:+\"}${desk_name:-this desk}${desk_name:+\"}: ${seat_line}.${node_note}
 Today's board is ${board}; ${due_line}. The next step: ${next}.
 The day opens with the day-open skill; the chain and the layout are in celorus/index.md.
-Before your first answer, read how you speak on this desk with the read_soul tool.
+${voice}
 ${RECORD_LINE}"
 exit 0

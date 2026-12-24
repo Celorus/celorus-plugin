@@ -121,8 +121,9 @@ written. Say that as it came, and stop.
 9. **Writing the model pages and settings.** Copy the plugin's model pages into `model/`
    (never the changes pages), the pack pages if the desk has a pack, any missing required
    page from `scaffold.md`, any missing Obsidian setting from `obsidian.md` exactly as it is
-   written there, and any missing `.gitignore` line. Never overwrite a setting the person
-   changed. When a setting is added, the preview says to shut Obsidian before saying yes, since
+   written there, and any missing `.gitignore` line. A graph or a bookmark in Obsidian that nobody
+   changed is brought up to today's; never overwrite a setting the person changed. When a setting
+   is written, the preview says to shut Obsidian before saying yes, since
    Obsidian writes over its settings when it closes. The seat file is the person's to claim:
    the update never writes one.
 10. **Stamping the versions.** Set `model_version`, and `pack` and `pack_version` when there
@@ -154,7 +155,7 @@ The answer names each file it changed in `changed`, and `model_version` is the v
 now stands at. Say its `summary`, and each of its `flags` in a sentence. If the desk is a git
 repository, commit with the message `update to model version <N>`. Run `check-desk` and read
 its list out. The update never deletes a page, and sends nothing but what `make` sends the
-desk server. If any step stops,
+desk server and what `save` sends the person's own drive. If any step stops,
 say which step and why in one sentence, and then what the stop says about the desk: when it
 ends "Nothing was changed.", say the desk is as it was; when it names files the desk "has
 already changed" (only an apply that stopped part-way on the desk itself does), name them as

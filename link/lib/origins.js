@@ -2,7 +2,7 @@
 // The two places the link calls, each for one purpose, and the sign-in's fixed values.
 //
 // The link calls the desk server's /mcp, for a making call, and the sign-in service's token
-// address, for the token exchange and its refresh. Any other address is refused before a request
+// address, for the token exchange, its refresh and the end of its key. Any other address is refused before a request
 // is made: lib/transport.js asks `pinned` first, and an address passes only when it is, character
 // for character, the one pinned for its purpose. The sign-in and sign-out pages are opened by the
 // person in their own browser; the link builds their addresses and never calls them.
@@ -28,6 +28,8 @@ const AUTHORIZE_URL = "https://auth.celorus.com/oauth2/authorize";
 const LOGOUT_URL = "https://auth.celorus.com/logout";
 const AMAZON_TOKEN_URL = "https://celorus-mcp.auth.ap-south-1.amazoncognito.com/oauth2/token";
 const AMAZON_LOGOUT_URL = "https://celorus-mcp.auth.ap-south-1.amazoncognito.com/logout";
+const REVOKE_URL = "https://auth.celorus.com/oauth2/revoke";
+const AMAZON_REVOKE_URL = "https://celorus-mcp.auth.ap-south-1.amazoncognito.com/oauth2/revoke";
 const CLIENT_ID = "3c77g9j943h4bn7js75e4nga6u";
 const REDIRECT_URI = "http://localhost:8484/callback";
 // What the sign-in asks for: the desk server's own access (`celorus-mcp/invoke`), and who is
@@ -40,13 +42,13 @@ const REDIRECT_URI = "http://localhost:8484/callback";
 const SCOPE = "openid email celorus-mcp/invoke";
 const SETUP_PAGE = "https://app.celorus.com/dashboard/setup";
 
-const PINNED = Object.freeze({ make: MAKE_URL, token: TOKEN_URL, amazon_token: AMAZON_TOKEN_URL });
+const PINNED = Object.freeze({ make: MAKE_URL, token: TOKEN_URL, amazon_token: AMAZON_TOKEN_URL, revoke: REVOKE_URL, amazon_revoke: AMAZON_REVOKE_URL });
 
-// The address a sign-in was made on, by the word the token file keeps: its token exchange (with
-// that exchange's purpose) and its sign-out page. NOW_AT is where a sign-in is made.
+// How a sign-in was made, by the word the token file keeps: its client and what it asked for, its
+// token exchange and the end of its key (each with its purpose), and its sign-out page. NOW_AT is where a sign-in is made.
 const SIGNED_IN_AT = Object.freeze({
-  celorus: Object.freeze({ token: TOKEN_URL, purpose: "token", logout: LOGOUT_URL }),
-  amazon: Object.freeze({ token: AMAZON_TOKEN_URL, purpose: "amazon_token", logout: AMAZON_LOGOUT_URL }),
+  celorus: Object.freeze({ client: CLIENT_ID, scope: SCOPE, token: TOKEN_URL, purpose: "token", revoke: REVOKE_URL, ends: "revoke", logout: LOGOUT_URL }),
+  amazon: Object.freeze({ client: CLIENT_ID, scope: SCOPE, token: AMAZON_TOKEN_URL, purpose: "amazon_token", revoke: AMAZON_REVOKE_URL, ends: "amazon_revoke", logout: AMAZON_LOGOUT_URL }),
 });
 const NOW_AT = "celorus";
 // A token file from an earlier release keeps no word, and is read as a sign-in on the Amazon address.

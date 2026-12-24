@@ -64,7 +64,11 @@ const VIEWS = "celorus/.views";
 const sha = (data) => crypto.createHash("sha256").update(data).digest("hex");
 const digestOf = (data) => (data === P.TOO_BIG ? "too big" : sha(data));
 // The file a name finds on this computer's disk, whatever the name it was found by.
-const fileOf = (st) => `${st.dev}:${st.ino}`;
+// As a BigInt: Windows numbers a file past 2^53, where a JavaScript number rounds.
+const fileOf = (place, rel) => {
+  const st = fs.lstatSync(path.join(place.root, rel), { bigint: true });
+  return `${st.dev}:${st.ino}`;
+};
 // Two names a disk may hold as one file: the engine's fold, then a full case fold (ς and σ, ß and
 // ss) and compatibility forms. Only ever a refusal, so wider than a disk is safe.
 const twinKey = (named) => P.fold(named).toUpperCase().toLowerCase().normalize("NFKC");
@@ -135,7 +139,7 @@ function onThisComputer(places) {
       }
       if (!st.isFile() || !takes(place, rel)) continue;
       const data = P.readBytes(place.root, rel);
-      if (data !== null) out.push({ named: place.prefix + rel, sha: digestOf(data), file: fileOf(st) });
+      if (data !== null) out.push({ named: place.prefix + rel, sha: digestOf(data), file: fileOf(place, rel) });
     }
   };
   for (const place of places) {
@@ -151,7 +155,7 @@ function pageAt(place, rel) {
   const st = P.standing(place.root, rel);
   if (st === "absent" || !st.isFile()) return null;
   const data = P.readBytes(place.root, rel);
-  return data === null ? null : { sha: digestOf(data), file: fileOf(st) };
+  return data === null ? null : { sha: digestOf(data), file: fileOf(place, rel) };
 }
 
 // The file this computer's disk finds at `rel` in `place`, as for pageAt, read never: null where
@@ -160,7 +164,7 @@ function pageAt(place, rel) {
 function fileFound(place, rel) {
   try {
     const st = P.standing(place.root, rel);
-    return st !== "absent" && st.isFile() ? fileOf(st) : null;
+    return st !== "absent" && st.isFile() ? fileOf(place, rel) : null;
   } catch {
     return null;
   }
