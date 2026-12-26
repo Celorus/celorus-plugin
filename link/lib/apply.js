@@ -18,6 +18,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { refuseLinkedRoot, refuseLinkedFolders } = require("../../engine/lib/linkedroot.js");
+const { keepDate, putRight } = require("./dates.js");
 const { LinkError } = require("./errors.js");
 const P = require("./paths.js");
 
@@ -114,16 +115,18 @@ function checkFolder(root, rel) {
 
 // A page written to a new file beside it, never through a link, then renamed into place. It keeps
 // the mode of the file it replaces, less any right to run it: no page the engine writes is a
-// program.
+// program. It keeps the page's creation date too (lib/dates.js).
 function writePage(root, rel, data) {
   const target = path.join(root, rel);
   const before = P.standing(root, rel);
-  const mode = before !== "absent" && before.isFile() ? before.mode & 0o666 : 0o644;
+  const held = before !== "absent" && before.isFile() ? before : null;
+  const mode = held !== null ? held.mode & 0o666 : 0o644;
   const spare = path.join(path.dirname(target), `.${path.basename(target)}.celorus-link-${crypto.randomBytes(6).toString("hex")}`);
   const { O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW } = fs.constants;
   const fd = fs.openSync(spare, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode);
   try {
     fs.writeSync(fd, data);
+    keepDate(fd, rel, data, held);
     fs.fsyncSync(fd);
   } finally {
     fs.closeSync(fd);
@@ -235,6 +238,10 @@ function applyAnswer(places, sent, made) {
       if (err.code === "ENOTEMPTY" || err.code === "EEXIST") left.push(named);
       else throw err;
     }
+  }
+  for (const place of at) {
+    const mine = Object.entries(sent).filter(([named]) => (placed(at, named) || {}).place === place);
+    putRight(place.root, mine.map(([named, text]) => [named.slice(place.prefix.length), text]));
   }
   return { written: pages.length, removed: removed.length, folders: madeFolders.length, left };
 }

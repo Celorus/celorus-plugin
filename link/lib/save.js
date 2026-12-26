@@ -19,9 +19,10 @@ const { refuseLinkedRoot } = require("../../engine/lib/linkedroot.js");
 const { LinkError } = require("./errors.js");
 const { writePage } = require("./apply.js");
 const base = require("./base.js");
+const { putRight } = require("./dates.js");
 const M = require("./make.js");
 const P = require("./paths.js");
-const { GITIGNORE_LINES } = require("./pull.js");
+const { GITIGNORE_LINES, settingsHere } = require("./pull.js");
 const { BATCH, BATCH_BYTES, DATED_COPY } = require("./seed.js");
 const token = require("./token.js");
 const { placesOf } = require("./workingset.js");
@@ -307,6 +308,7 @@ function keptNothing(got) {
 async function saveAt(root, d, drive, { copy: read, again = true } = {}) {
   const list = readList(root);
   let { here, unread } = pagesHere(root);
+  putRight(root, here);
   const copy = read || (await readCopy(list, here, d));
   if (copy.refusal) return copy;
   drive.known = true;
@@ -419,6 +421,7 @@ async function newDesk(folder, me, d, drive) {
   writeList(folder, { ...list, account: me, told: list.told || list.account === null });
   if (P.standing(folder, ".gitignore") === "absent") writePage(folder, ".gitignore", Buffer.from(`${GITIGNORE_LINES.join("\n")}\n`, "utf8"));
   const did = await saveAt(folder, d, drive, { copy });
+  if (!did.refusal) settingsHere(folder);
   const { desk_id: id, seats } = headOf(copy.texts.get(DESK_MD)) || {};
   if (/^d-[a-z0-9]{8}$/u.test(id) && Array.isArray(seats) && seats.length === 1 && /^[a-z0-9]+(-[a-z0-9]+)*$/u.test(seats[0])) {
     fs.mkdirSync(path.join(d.home, ".celorus"), { recursive: true, mode: 0o700 });

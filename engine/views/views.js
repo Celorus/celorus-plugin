@@ -22,6 +22,7 @@ const { loadDeskModel, isKind } = require("../check/model.js");
 const { linkSpans, linkName, linksIn, proofMatch, sectionOf, Page, LINK_BRACKETS } = require("../check/text.js");
 const V = require("../check/values.js");
 const { sourceLabel } = require("../render/words.js");
+const { growth } = require("../lib/growth.js");
 const { checkCitations, notCheckedSaid } = require("../cite/cite.js");
 const { dumpLines } = require("../update/yaml.js");
 const { rstrip } = require("../update/history.js");
@@ -227,9 +228,11 @@ function whoKnowsWhom(model, pages, onDesk, now) {
       );
     }
   }
+  const grew = growth(pages, now.slice(0, 10));
   const body = [
     "# Who knows whom",
     "",
+    ...(grew ? [grew, ""] : []),
     "One hop: every connection on the desk's pages, with how we know it.",
     `A guess draws no line; guesses are listed apart for someone to confirm. ${EDIT_PAGES}`,
     "",

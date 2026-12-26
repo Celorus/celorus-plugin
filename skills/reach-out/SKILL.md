@@ -94,7 +94,8 @@ in to our data, make no card and say nothing from our data: say that `research-l
 the company card once this session is signed in to our data. Signed in, when the firm page carries no card yet (no
 block under `## From our data`, or `## On the record` on an older page; the day in its header
 alone is no card), or the seat asks for it again: through `make`, call `write_firm_card` with
-`seat`, the seat's handle; `firm`, the firm page's file name; and `company`, the company's name as the
+`seat`, the seat's handle; `firm`, the firm page's file name, the page the lead's Company line
+links to, where it links; and `company`, the company's name as the
 lead gives it, and nothing else. The desk server reads the record for the card itself and writes
 it on the firm page, making the page new when the desk has none. Show the firm page from the
 path the answer gives, and say one line at most. The card says the day the record was read.

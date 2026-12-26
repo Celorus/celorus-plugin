@@ -41,7 +41,8 @@
     },
     "take_leads": {
       "names": ["seat", "leads[]"],
-      "folders": ["people", "families", "firms"]
+      "folders": ["people", "firms"],
+      "folder_names": ["families"]
     }
   },
   "wide": {
@@ -54,7 +55,7 @@
     "render_views": { "views": "none", "dot_files": [], "dot_names": [], "spares_in": [] },
     "update_desk": {
       "views": "none",
-      "dot_files": [".gitignore", "celorus/.obsidian/app.json", "celorus/.obsidian/graph.json", "celorus/.obsidian/core-plugins.json", "celorus/.obsidian/bookmarks.json"],
+      "dot_files": [".gitignore", ".obsidian/graph.json", "celorus/.obsidian/app.json", "celorus/.obsidian/graph.json", "celorus/.obsidian/core-plugins.json", "celorus/.obsidian/bookmarks.json"],
       "dot_names": [".gitkeep"],
       "spares_in": []
     },

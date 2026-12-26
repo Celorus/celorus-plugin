@@ -1,10 +1,16 @@
 "use strict";
 // The walk behind the path page: every path of up to three hops from a start to the page asked
-// about, over the desk's own pages. A start is a seat, or a person whose `standing` is
-// `in-conversation`, never the page asked about, and a path never passes through a second start
-// or through the same page twice. A hop is a `shown` or `said` proof line of a connection the
-// desk's model draws, on a page of a kind the model puts at one end of it; a guess is never a
-// hop.
+// about, over the desk's own pages. A start is a seat, or a person this desk has met: their
+// `standing` is `in-conversation`, or a conversation page lists them in its `attended` beside a
+// seat, as every call reviewed before 0.23.86 does without the standing; a call dated after today is
+// still to come and starts nobody. The page asked about is never one, and a path never passes
+// through a second start or through the same page twice. A hop is a `shown` or `said` proof line of
+// a connection the desk's model draws, on a page of a kind the model puts at one end of it; a guess
+// is never a hop.
+//
+// A person the desk itself has stopped, as the day's calls read it (render/counts.js stoppedBy), is
+// on no path, at any place in it, but as the page asked about. Where one would have been,
+// `leftOut` holds them.
 //
 // DESK-59, settled by the engine's port (gtm one-desk design, addendum 16 point 5): the walk is
 // over PAIRS of pages. Two pages joined by more than one line are one hop, never two paths, and
@@ -28,9 +34,13 @@ const { linksIn, proofMatch, sectionSpan } = require("../check/text.js");
 const model = require("../check/model.js");
 const rules = require("../check/rules.js");
 const { NOT_UTF8 } = require("../lib/desk.js");
+const { isDay } = require("../lib/firstday.js");
 const { ownWords } = require("./page.js");
+const { viewOf } = require("../layout/graph.js");
+const { neverSay, neverSayUnread, stoppedBy } = require("../render/counts.js");
 
 const MAX_HOPS = 3;
+const DAY = /^\d{4}-\d\d-\d\d/u;
 // The founder's ruling R11 (issue 4197, comment 5813430302): the two employment
 // connections a path may walk back out of a firm along.
 const SHARED_FIRM = ["works_at", "worked_at"];
@@ -115,13 +125,67 @@ function pathOf(nodes, steps) {
   };
 }
 
+// The ranking of two paths, best first: shown before said, a qualified one after the rest, fewer
+// hops, fresher, then by the pages along them.
+const byRank = (a, b) => a.said - b.said || a.qualified - b.qualified || a.steps.length - b.steps.length || compareText(b.asOf, a.asOf) || compareNodes(a.nodes, b.nodes);
+
 // Every path to `target` over the desk `read` (lib/desk.js readDesk), ranked: shown before said,
 // then, within one proof word, a qualified path after the rest (R19), then fewer hops, then fresher (a path is as fresh as its oldest hop), then by the pages along
-// it. Returns { paths, unwalked, cut, people, known }: `unwalked` is every line the walk did not
-// walk that the page must admit to, `cut` whether a route was still opening out at the third
-// hop, `people` the file names the desk calls a person, and `known` those it gives any kind.
-// `findings` is this desk's check, when the caller has it. Throws model.ModelUnreadable.
-function walkTo(read, target, findings = null) {
+// it. Returns { paths, first, leftOut, unwalked, cut, people, known }: `first` is what to say before
+// them: that the desk has stopped the person asked about, and that its never-say page, which names
+// whom it stopped, could not be read. `leftOut` is who was left out of them (above), `unwalked` is every line the walk did not walk that the page must admit to, `cut`
+// whether a route was still opening out at the third hop, `people` the file names the desk calls a
+// person, and `known` those it gives any kind.
+// `findings` is this desk's check, when the caller has it, and `today` the day a call may not be
+// after. Throws model.ModelUnreadable.
+function walkTo(read, target, findings = null, today = undefined) {
+  const ground = groundOf(read, today);
+  const { m, all, drawn, stopped } = ground;
+  const asked = stopped.get(target);
+  stopped.delete(target);
+  ground.starts.delete(target);
+  const found = [];
+  const cut = search(ground, target, (nodes, steps) => found.push(pathOf(nodes, steps)));
+  found.sort(byRank);
+
+  const paths = found.filter((one) => !one.nodes.some((stem) => stopped.has(stem)));
+  return {
+    paths,
+    first: { asked, unread: paths.length ? neverSayUnread(ground.desk) : null },
+    leftOut: [...stopped].filter(([stem]) => found.some((one) => one.nodes.includes(stem))).map(([, said]) => said),
+    unwalked: unwalked(read, m, all, drawn, findings),
+    cut,
+    people: new Set(all.filter((page) => page.type === "person").map((page) => page.stem)),
+    known: new Set(all.filter((page) => typeof page.type === "string" && page.type).map((page) => page.stem)),
+  };
+}
+
+// Every path of up to three hops from each start, each told to `each` as its pages and its steps:
+// those that end on `target`, or, where it is null, those to every page. Returns whether a route to
+// the target was still opening out at the third hop. `on`, asked of a path's pages, may end it there.
+function search({ near, starts }, target, each, on = () => true) {
+  let cut = false;
+  const walk = (nodes, steps) => {
+    const last = nodes[nodes.length - 1];
+    if (steps.length && (target === null || last === target)) each(nodes, steps);
+    if (last === target || !on(nodes)) return;
+    const next = (near.get(last) || []).filter((step) => !nodes.includes(step.to) && !starts.has(step.to));
+    if (steps.length === MAX_HOPS) cut = cut || next.length > 0;
+    else for (const step of next) walk([...nodes, step.to], [...steps, step]);
+  };
+  for (const start of [...starts].sort(compareText)) walk([start], []);
+  return cut;
+}
+
+// The day a call's page gives it, none where no calendar has that day, and whether it is after `today`:
+// nobody has been spoken with yet on a call still to come.
+const callDay = (page) => [DAY.exec(String(page.head.date || ""))?.[0]].find(isDay);
+const toCome = (page, today) => callDay(page) > today;
+
+// What every search of one desk stands on, read once: its model and pages, the kind of each, its
+// seats, the starts, the hops from each page (`near`), the lines they were read from (`drawn`), and
+// whom the desk has stopped, each with their title and why.
+function groundOf(read, today) {
   const root = path.join(read.root, "celorus");
   const m = model.loadDeskModel(root);
   const all = rules.checkPages(read.pages);
@@ -129,10 +193,12 @@ function walkTo(read, target, findings = null) {
   const stems = new Set(pages.map((page) => page.stem));
   const kindOf = new Map(pages.map((page) => [page.stem, page.type]));
   const farNames = new Map(pages.map((page) => [page.stem, namesOf(page)]));
+  const seats = new Set(pages.filter((page) => page.type === "seat").map((page) => page.stem));
+  const calls = all.filter((page) => page.type === "conversation" && isMapping(page.head) && !toCome(page, today)).map((page) => linksIn(page.head.attended));
+  const met = new Set(calls.filter((attended) => attended.some((stem) => seats.has(stem))).flat());
   const startsHere = (page) =>
-    page.type === "seat" || (page.type === "person" && isMapping(page.head) && page.head.standing === "in-conversation");
+    page.type === "seat" || (page.type === "person" && isMapping(page.head) && (page.head.standing === "in-conversation" || met.has(page.stem)));
   const starts = new Set(pages.filter(startsHere).map((page) => page.stem));
-  starts.delete(target);
 
   const pairs = new Map();
   for (const page of pages) {
@@ -181,35 +247,14 @@ function walkTo(read, target, findings = null) {
     }
   }
 
-  const found = [];
-  let cut = false;
-  const walk = (nodes, steps) => {
-    const last = nodes[nodes.length - 1];
-    if (last === target) {
-      found.push(pathOf(nodes, steps));
-      return;
-    }
-    const next = near.get(last) || [];
-    if (steps.length === MAX_HOPS) {
-      cut = cut || next.some((step) => !nodes.includes(step.to) && !starts.has(step.to));
-      return;
-    }
-    for (const step of next) {
-      if (!nodes.includes(step.to) && !starts.has(step.to)) walk([...nodes, step.to], [...steps, step]);
-    }
-  };
-  for (const start of [...starts].sort(compareText)) walk([start], []);
-  found.sort((a, b) => compareNodes(a.nodes, b.nodes));
-  found.sort((a, b) => compareText(b.asOf, a.asOf));
-  found.sort((a, b) => a.said - b.said || a.qualified - b.qualified || a.steps.length - b.steps.length);
-
-  return {
-    paths: found,
-    unwalked: unwalked(read, m, all, drawn, findings),
-    cut,
-    people: new Set(all.filter((page) => page.type === "person").map((page) => page.stem)),
-    known: new Set(all.filter((page) => typeof page.type === "string" && page.type).map((page) => page.stem)),
-  };
+  const desk = { read: viewOf(read) };
+  const never = neverSay(desk);
+  const stopped = new Map();
+  for (const page of pages) {
+    const why = page.type === "person" ? stoppedBy(never, page.stem, { header: page.head, body: page.body }) : null;
+    if (why) stopped.set(page.stem, { title: String(page.head.title || page.stem), why });
+  }
+  return { m, all, pages, kindOf, seats, starts, near, drawn, stopped, desk };
 }
 
 // Every line on a page that the walk did not walk and the page must admit to: all of them under
@@ -263,4 +308,4 @@ function unwalked(read, m, pages, drawn, findings) {
   return out.sort(compareText);
 }
 
-module.exports = { MAX_HOPS, SHARED_FIRM, walkTo, mayLeave, connectionsOf, compareNodes, namesOf };
+module.exports = { MAX_HOPS, SHARED_FIRM, groundOf, search, pathOf, byRank, walkTo, callDay, toCome, mayLeave, connectionsOf, compareNodes, namesOf };

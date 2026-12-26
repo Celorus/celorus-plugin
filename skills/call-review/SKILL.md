@@ -167,9 +167,14 @@ After the write-up, list every person and firm named in the conversation, and ev
 wealth desk or a desk with no pack, in one proposal, each item under the name it is about:
 
 1. **Match.** Look for a page with the same title or alias. One match that `not_same_as` does
-   not rule out: propose linking it. More than one, or a near match such as a first name
+   not rule out: propose linking it. For a firm, a page whose name differs only by a legal ending
+   is that match when no other page could be it: said "Sample Steel", link "Sample Steel Limited"
+   and ask nothing. Limited, Private Limited and LLP are different firms. More than one, or a near
+   match such as a first name
    alone: ask "same person?" for that name (for a firm, "same firm?"), naming each
-   candidate's firm and last conversation. Never merge on your own.
+   candidate's firm and last conversation. Never merge on your own. On the page of a person who
+   attended, propose `standing: in-conversation` too, whatever it says now: a page that still says
+   `named-only` may hold no contact details.
 2. **New page.** No match: propose `celorus/people/<slug>.md` with `type: person`, `title`,
    `description`, `timestamp`, `standing: named-only` (or `standing: in-conversation` for
    someone who attended), and `name_source: <this conversation's file name>`, the plain file

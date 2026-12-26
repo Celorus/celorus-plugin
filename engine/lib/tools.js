@@ -30,11 +30,12 @@ const {
 } = require("./desk.js");
 const { Refusal } = require("./refusal.js");
 const { pluginVersion } = require("./version.js");
-const { RULES, checkDesk: runRules, narrowFindings } = require("../check/rules.js");
+const { RULES, checkDesk: runRules, checkPages, narrowFindings } = require("../check/rules.js");
 const { stampCheckedWith } = require("./stamp.js");
 const paths = require("../paths/index.js");
-const { SNAPSHOT_TOOL } = require("../render/index.js");
+const { SNAPSHOT_TOOL, todayInIst } = require("../render/index.js");
 const { graphBehind } = require("../render/obsidian.js");
+const { growth } = require("./growth.js");
 const { RECONCILE_TOOL } = require("../render/reconcile.js");
 const { TOOLS: READ_TOOLS } = require("../read/tools.js");
 const { TOOLS: SYNC_TOOLS } = require("../sync/tool.js");
@@ -46,6 +47,7 @@ const { TOOLS: SOUL_TOOLS } = require("../soul/read.js");
 const { TOOLS: CONVERT_TOOLS } = require("../convert/tool.js");
 // DESK-381: the research brief as a page, in ~/.celorus/briefs/, outside every desk.
 const { TOOLS: BRIEF_TOOLS } = require("../brief/brief.js");
+const { TOOLS: NETWORK_TOOLS } = require("../network/network.js");
 
 // Refuses an argument the tool does not take, naming the ones it does.
 function onlyArguments(tool, args, allowed) {
@@ -490,7 +492,9 @@ function checkDesk(args = {}) {
     findings,
     checked_with: stamp,
     // For day-open's line on a newer desk model. A seat's graph has no update yet, so it never says it.
-    ...(read.layout === 2 && graphBehind(path.join(read.root, "celorus")) ? { update_ready: true } : {}),
+    ...(read.layout === 2 && graphBehind(read.root) ? { update_ready: true } : {}),
+    // Said to the person on a Friday (day-open) and after the views are rebuilt (check-desk).
+    growth: growth(checkPages(read.pages), todayInIst()),
     summary:
       stampsLine +
       `${pagesLine(read.pages, byRules.pages, name || "the desk", byRules.rules.length)}; ` +
@@ -559,6 +563,7 @@ const TOOLS = [
   ...SOUL_TOOLS,
   ...CONVERT_TOOLS,
   ...BRIEF_TOOLS,
+  ...NETWORK_TOOLS,
 ];
 
 // E5b-1 (the base's verdict c/6284330827 V1): TOOLS above is the laptop's table, the
@@ -648,6 +653,8 @@ const READERS = new Set([
   // DESK-381: reads and writes no desk; its page goes to ~/.celorus/briefs/, so a desk kept as
   // history does not refuse it (engine/brief/brief.js)
   "write_research_brief",
+  // reads the desk and writes its page to ~/.celorus/network/ (engine/network/network.js)
+  "show_network",
 ]);
 
 // Slice E6b-2a: the tools that read a seat's graph, each through its parts and the
@@ -692,6 +699,7 @@ const GRAPH_TAUGHT = new Set([
   "write_board",
   // DESK-381: reads and writes no desk, so a seat's graph is no reason to refuse it
   "write_research_brief",
+  "show_network",
 ]);
 const GRAPH_KEPT = Object.freeze({
   check_reconcile:

@@ -716,7 +716,8 @@ above it; `check-desk` lists a header connection whose only proof line is a gues
 Before writing a new firm page, look for a firm page with the same title or alias. If one
 exists and neither lists the other in `not_same_as`, ask "same firm?", naming each page's last
 conversation, and write nothing until the answer; on "no", add each file name to the other's
-`not_same_as`.
+`not_same_as`. A page whose name differs only by a legal ending, as "Sample Steel" and "Sample
+Steel Limited" do, is that firm's page when no other could be it: use it and ask nothing.
 
 When the person works or worked at a firm that has no page, write `celorus/firms/<slug>.md` with `type`,
 `title`, `description` and `timestamp` only, and a body of the title and an empty
@@ -730,7 +731,8 @@ a contradiction on two lines with the record winning, bump `timestamp`, and add 
 **The record card, for a company lead only.** When the lead is a company and the record was
 read, signed in to it, put the record's card on its firm page: through `make`, call
 `write_firm_card` with `seat`, the seat's handle; `firm`, the firm page's file name without
-`.md` (with no firm page yet, the slug as above, after the "same firm?" check); and `company`,
+`.md`, the page the lead's Company line links to, where it links (with no firm page yet, the slug
+as above, after the "same firm?" check); and `company`,
 the company's name as the lead gives it, and nothing else. The desk server reads the record for
 the card itself and writes it on the firm page, making the page new when the desk has none. On
 any desk but a seat's graph, write the firm page by hand before the call, as above, so the card

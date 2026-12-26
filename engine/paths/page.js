@@ -350,6 +350,16 @@ function drawing(kept) {
   ];
 }
 
+// What is said before the paths (walk.js `first`), and who is not suggested because the desk itself
+// stopped them (`leftOut`), a sentence each.
+// render/counts.js stoppedBy's two words; a family's never-say line comes as its own words.
+const STOPPED_BY = { "never-say": "your never-say page names them", clock: "their page says to handle with care" };
+const firstSaid = (walk) => (walk === null ? [] : [
+  ...(walk.first.asked ? [`About ${walk.first.asked.title} first: ${STOPPED_BY[walk.first.asked.why] || walk.first.asked.why}.`] : []),
+  ...(walk.first.unread ? [walk.first.unread] : []),
+]);
+const leftOutSaid = (walk) => (walk ? walk.leftOut : []).map(({ title, why }) => `I left out ${title}: ${STOPPED_BY[why] || why}.`);
+
 // The line a path page carries when it found no path, by what the walk can stand behind.
 function noPath(walk, target) {
   if (walk === null) return `No page named ${target} is on this desk.`;
@@ -366,6 +376,7 @@ function noPath(walk, target) {
       "in three hops. There may be a longer one this page does not walk."
     );
   }
+  if (walk.leftOut.length) return `No other path was found from a seat, or someone you are in conversation with, to ${wikilink(target)}.`;
   return `Nothing on this desk connects a seat, or someone you are in conversation with, to ${wikilink(target)}.`;
 }
 
@@ -374,6 +385,7 @@ function noPath(walk, target) {
 function renderPage({ target, title, onDesk, walk, kept, now, version }) {
   const link = (stem) => (onDesk.has(stem) ? wikilink(stem) : stem);
   const body = [`# Who can introduce you to ${title}`, "", EDIT_PAGES];
+  for (const said of [...firstSaid(walk), ...leftOutSaid(walk)]) body.push("", said);
   if (!kept.length) body.push("", "## No path yet", "", noPath(walk, target));
   const shown = kept.slice(0, SHOWN_PATHS);
   shown.forEach(({ path, reasons }, n) => {
@@ -412,4 +424,4 @@ function renderPage({ target, title, onDesk, walk, kept, now, version }) {
 
 // knownNames and restatesName are exported for paths.test.js alone, which compares the sentence
 // with them (fix round 10).
-module.exports = { EDIT_PAGES, NAME_RULE, QUALIFIED, SHOWN_PATHS, told, proofClause, ownWords, knownNames, restatesName, factsOf, claimsOf, drawing, noPath, renderPage };
+module.exports = { EDIT_PAGES, NAME_RULE, QUALIFIED, SHOWN_PATHS, told, proofClause, ownWords, knownNames, restatesName, factsOf, claimsOf, drawing, firstSaid, leftOutSaid, noPath, renderPage };

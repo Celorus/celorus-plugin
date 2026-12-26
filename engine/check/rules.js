@@ -17,6 +17,7 @@ const { own, hasOwn, truthy, isEmpty, show, same, items, holds, strip, splitLine
   values;
 const { Page, linksIn, hasLink, proofMatch, headingOf, isHeading, sectionSpan, sectionOf } = text;
 const { persona } = require("../lib/persona.js");
+const { Firms } = require("../lib/firmname.js");
 const { partOf, commonOfGraph } = require("../layout/layout.js");
 const { readTable, unlink: unlinkCell } = require("../render/desk.js");
 
@@ -289,13 +290,21 @@ function slug(value) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
+function titlesOf(page) {
+  const aliases = own(page.head, "aliases");
+  return [own(page.head, "title"), ...items(truthy(aliases) ? aliases : [])].filter(truthy).map(show);
+}
+
 // The words of a page's title and aliases, each set of words in order, for C10.
 function namesOf(page) {
-  const aliases = own(page.head, "aliases");
-  const raw = [own(page.head, "title"), ...items(truthy(aliases) ? aliases : [])];
-  return new Set(
-    raw.filter(truthy).map((n) => (show(n).toLowerCase().match(/[a-z0-9]+/g) || []).sort().join(" ")),
-  );
+  return new Set(titlesOf(page).map((n) => (n.toLowerCase().match(/[a-z0-9]+/g) || []).sort().join(" ")));
+}
+
+// For C10 too: the firm pages one name apart from a page by its legal ending alone (lib/firmname.js).
+function firmsAlike(group) {
+  const firms = new Firms();
+  for (const page of group) for (const title of titlesOf(page)) firms.add(title, page);
+  return new Map(group.map((page) => [page, new Set(titlesOf(page).map((title) => firms.pageOf(title, page)))]));
 }
 
 // The file names a page is remembered as not the same as, always as a list.
@@ -851,12 +860,14 @@ function checkDesk(desk, readPages, scope = null, read = {}) {
 
   for (const kindName of ["person", "firm", "family"]) {
     const group = pages.filter((p) => truthy(p.head) && p.type === kindName);
+    const alike = firmsAlike(kindName === "firm" ? group : []);
     for (let i = 0; i < group.length; i += 1) {
       for (const b of group.slice(i + 1)) {
         const a = group[i];
         const apart = notSameAs(a.head).includes(b.stem) || notSameAs(b.head).includes(a.stem);
         const bNames = namesOf(b);
-        if ([...namesOf(a)].some((n) => bNames.has(n)) && !apart) {
+        const one = [...namesOf(a)].some((n) => bNames.has(n)) || (alike.has(a) && (alike.get(a).has(b) || alike.get(b).has(a)));
+        if (one && !apart) {
           add("C10", a.rel, `may be the same ${kindName} as ${b.rel}`);
           add("C10", b.rel, `may be the same ${kindName} as ${a.rel}`);
         }

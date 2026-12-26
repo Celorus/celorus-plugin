@@ -15,7 +15,7 @@ description: <one line: level, function, employer; the freshest event>
 resource: https://app.celorus.com/subject/<id>     # only when Celorus has a page for the subject
 tags: [supplied-l1, band-D]
 timestamp: <now, ISO 8601 with offset>
-standing: researched                               # person only: in-conversation · researched · named-only
+standing: researched                               # person only: in-conversation (a page that says it keeps it) · researched · named-only
 name_source: supplied-l1                           # person only, a plain file name without `.md`, never a link: supplied-<list, lowercase> · supplied-ask-<date> · book · crm-export-<date> · <conversation file name; for an inbound lead, the mail or call that brought it>
 works_at: "[[<firm slug>]]"                        # person only, when shown or said, never a guess; with its line under Connections
 worked_at: "[[<firm slug>]]"                       # person only, a firm they have left; the same rule as works_at

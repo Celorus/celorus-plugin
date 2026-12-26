@@ -35,20 +35,20 @@ API key.
 ### Claude
 
 1. Open claude.ai/customize/connectors. Choose **Add**, then **Add custom connector**. Name:
-   Celorus. URL: `https://app.celorus.com/mcp`. Choose **Continue**, then **Add**.
-2. If Claude shows **Connect**, choose it, and sign in.
+   Celorus. URL: `https://app.celorus.com/mcp`. Choose **Continue**, then
+   **Confirm and add**.
+2. Choose **Connect**, and sign in.
 3. Start a new chat and say: Milan, open my day.
 
 On a Team or Enterprise plan an Owner adds it first. Then each person chooses **Connect**.
 
 ### ChatGPT
 
-1. Open chatgpt.com/plugins. Choose the plus button, then **Add custom MCP server**. Name:
-   Celorus. URL: `https://app.celorus.com/mcp`. Choose **OAuth**. Accept the warning, then
-   **Create as a plugin**.
-2. Sign in when ChatGPT asks.
-3. On the Plugins page open Celorus, install it if asked, choose **Try in chat**, and say: Milan,
-   open my day.
+1. Open chatgpt.com/plugins. Choose **Add**, then **Add custom MCP server**. Name: Celorus. URL:
+   `https://app.celorus.com/mcp`. Choose **OAuth**. Tick **I understand and want to continue**,
+   then **Create as a plugin**.
+2. Choose **Continue to Celorus**, and sign in.
+3. On the Plugins page open Celorus, choose **Try in chat**, and say: Milan, open my day.
 
 ### Codex
 

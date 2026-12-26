@@ -18,6 +18,7 @@ const path = require("node:path");
 const { Refusal } = require("../lib/refusal.js");
 const { isDesk, readPage } = require("../lib/desk.js");
 const { obsidianBlocks, PLUGIN_MODEL } = require("../update/update.js");
+const { settingsFiles } = require("../render/obsidian.js");
 const H = require("../update/history.js");
 const { hasLink } = require("../check/text.js");
 const S = require("./systems.js");
@@ -452,6 +453,10 @@ function planOf(a) {
   if (a.sample) file(SAMPLE_REL, Buffer.from(samplePage(a.now), "utf8"));
   for (const rel of emptyFolders(scaffold)) file(`${rel}.gitkeep`, Buffer.alloc(0));
   for (const [rel, body] of obsidianBlocks()) file(rel, Buffer.from(body, "utf8"));
+  // The same picture for a person who opens the desk folder, the one above celorus/, only where the
+  // set-up makes that folder: one that was there goes back as it was when the desk is taken down,
+  // and gets them with its first day view (render/obsidian.js).
+  if (a.madeFolder) for (const [rel, body] of Object.entries(settingsFiles())) file(rel, Buffer.from(body, "utf8"));
   const pointer = {
     rel: fill(shape.pointer.place, { desk_id: a.deskId }),
     bytes: Buffer.from(`${fill(shape.pointer.line, { handle: first.handle })}\n`, "utf8"),

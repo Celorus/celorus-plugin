@@ -37,10 +37,10 @@
 //     written to a new spare file opened never through a link, then renamed into place.
 // The link's make never sends this tool to the desk server (link/lib/make.js STAY).
 
-const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { Refusal } = require("../lib/refusal.js");
+const { esc, marksOf, ownFolder, readOwn, slugOf, writePage } = require("../lib/ownpage.js");
 
 const TOOL = "write_research_brief";
 const PLUGIN_ROOT = path.resolve(__dirname, "..", "..");
@@ -52,16 +52,11 @@ const SHEETS = {
   "foundation-block.css": path.join(DESIGN, "foundation-block.css"),
   "collateral.css": path.join(DESIGN, "collateral.css"),
 };
-const MARKS = {
-  light: path.join(DESIGN, "celorus-mono-white.svg"),
-  dark: path.join(DESIGN, "celorus-primary.svg"),
-};
 const FOLDER = [".celorus", "briefs"];
 
 // Each part's budget, as the template's data-budget gives it.
 const BUDGET = { person: 4, company: 3, figures: 2, events: 3, say: 3, careful: 2, people: 5, breath: 60, rows: 8 };
 const MAX_TEXT = 2000;
-const MAX_SLUG = 80;
 const DAY = /^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/u;
 const SLASHES = "/".repeat(2);
 const SCHEMES = ["https:", "http:"];
@@ -209,15 +204,6 @@ const ARGUMENTS = [
 
 // ---------------------------------------------------------------------------------------------
 // The values: each read as text, escaped where it is written.
-
-function esc(value) {
-  return value
-    .replace(/&/gu, "&amp;")
-    .replace(/</gu, "&lt;")
-    .replace(/>/gu, "&gt;")
-    .replace(/"/gu, "&quot;")
-    .replace(/'/gu, "&#x27;");
-}
 
 function text(value, where, { required = false } = {}) {
   if (value === undefined || value === null) {
@@ -664,12 +650,6 @@ function footer(args, day, ledger) {
 // ---------------------------------------------------------------------------------------------
 // The page: the template's head with the sheets brought in, then the parts.
 
-function readOwn(file) {
-  const st = fs.statSync(file);
-  if (!st.isFile()) throw new Error(`not a regular file: ${file}`);
-  return fs.readFileSync(file, "utf8");
-}
-
 // The design sheet's dark block, as a media rule on the computer's own setting, for the screen
 // only, so print stays light: the same tokens the sheet gives [data-theme="dark"], and the
 // wordmark swap collateral.css gives it.
@@ -710,107 +690,10 @@ function head(lead, day) {
     .replace("{{person_name}}", () => esc(lead));
 }
 
-// Each wordmark as a data URI of the design skill's own text, percent-encoded, or null where it
-// cannot be read: the mark is then left out, never drawn.
-function marksOf() {
-  const uri = (file) => {
-    try {
-      return `data:image/svg+xml,${encodeURIComponent(readOwn(file))}`;
-    } catch {
-      return null;
-    }
-  };
-  return { light: uri(MARKS.light), dark: uri(MARKS.dark) };
-}
-
 function today() {
   const now = new Date();
   const two = (n) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-}
-
-// The page's file name: a-z, 0-9 and dashes only. A name with none of them is named by a short
-// digest of itself. A name the letters and digits keep whole, case and spaces aside, is the lead's
-// own, so the same lead on the same day replaces its page; where the name dropped anything (a mark,
-// another script, a dash, the part past the cap), a short digest of the lead follows it, so two
-// different leads never share a page.
-function slugOf(lead) {
-  const plain = lead
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/gu, "-")
-    .replace(/^-+|-+$/gu, "")
-    .slice(0, MAX_SLUG)
-    .replace(/-+$/gu, "");
-  // A short fixed suffix from the name, FNV-1a over its UTF-8 bytes (64 bits): it keeps two leads'
-  // pages apart in the folder and is no secret, so it needs no hashing library.
-  // It only names a page and secures nothing: keep it as it is, and do not swap a library in.
-  const digest = (value) => {
-    let h = 0xcbf29ce484222325n;
-    for (const byte of Buffer.from(value, "utf8")) h = BigInt.asUintN(64, (h ^ BigInt(byte)) * 0x100000001b3n);
-    return h.toString(16).padStart(16, "0").slice(0, 12);
-  };
-  if (plain === "") return `lead-${digest(lead)}`;
-  const key = lead.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " ");
-  if (key.replace(/ /gu, "-") === plain) return plain;
-  return `${plain.slice(0, MAX_SLUG - 13).replace(/-+$/gu, "")}-${digest(key)}`;
-}
-
-function lstatOrNull(file) {
-  try {
-    return fs.lstatSync(file);
-  } catch (err) {
-    if (err.code === "ENOENT") return null;
-    throw err;
-  }
-}
-
-// ~/.celorus/briefs/, made 0700 where it is not there; a link or a non-folder on the way is refused.
-function briefsFolder(home) {
-  let at = home;
-  for (const part of FOLDER) {
-    at = path.join(at, part);
-    const st = lstatOrNull(at);
-    if (st === null) {
-      fs.mkdirSync(at, { mode: 0o700 });
-    } else if (st.isSymbolicLink() || !st.isDirectory()) {
-      throw new Refusal(FOLDER_SAID);
-    }
-  }
-  return at;
-}
-
-let spares = 0;
-
-function writePage(folder, name, page) {
-  const file = path.join(folder, name);
-  if (path.dirname(file) !== folder) throw new Refusal(FOLDER_SAID);
-  const st = lstatOrNull(file);
-  if (st !== null && !st.isFile() && !st.isSymbolicLink()) {
-    throw new Refusal(`A folder or another kind of file sits where the brief goes, ${file}, so the brief was not written.`);
-  }
-  // the spare's name only has to differ from another writer's, as render's spares do (Math.random
-  // alone): the exclusive create below refuses anything already there
-  spares += 1;
-  const tag = Math.floor(Math.random() * 0x100000000).toString(16).padStart(8, "0");
-  const spare = path.join(folder, `.brief-${Date.now()}-${spares}-${tag}.tmp`);
-  const { O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW } = fs.constants;
-  const fd = fs.openSync(spare, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600);
-  // any failure from the write to the rename takes the spare file away
-  try {
-    try {
-      fs.writeSync(fd, page);
-      fs.fsyncSync(fd);
-    } finally {
-      fs.closeSync(fd);
-    }
-    fs.renameSync(spare, file);
-  } catch (err) {
-    fs.rmSync(spare, { force: true });
-    throw err;
-  }
-  return file;
 }
 
 // A call in the shape this tool had before the one brief: a chip on a line, a breath of four
@@ -862,7 +745,7 @@ function build(args) {
 // every desk. The folder is fixed, ~/.celorus/briefs/, and the skill says it beside the name.
 function writeResearchBrief(args, { home = os.homedir() } = {}) {
   const made = build(args);
-  writePage(briefsFolder(home), made.name, made.page);
+  writePage(ownFolder(home, FOLDER, FOLDER_SAID), made.name, made.page, "brief", FOLDER_SAID);
   return {
     tool: TOOL,
     file: made.name,

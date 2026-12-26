@@ -47,6 +47,7 @@ const {
 // under the desk, so its own folder is the one holding celorus/.
 const DESK_FOLDER = "the desk folder";
 const { sha256 } = require("./digest.js");
+const { GRAPH: GRAPH_ABOVE, graphAbove, obsidianBlocks } = require("../lib/settings.js");
 // The systems table scaffold_desk writes at the end of desk.md, read back as it reads it.
 const S = require("../scaffold/systems.js");
 
@@ -54,7 +55,6 @@ const PLUGIN = path.resolve(__dirname, "..", "..");
 const INSTALL = path.join(PLUGIN, "skills", "install-desk");
 const PLUGIN_MODEL = path.join(INSTALL, "model");
 const SCAFFOLD = path.join(INSTALL, "scaffold.md");
-const OBSIDIAN = path.join(INSTALL, "obsidian.md");
 
 const STEP_NAMES = [
   "moving folders",
@@ -117,7 +117,6 @@ const KEY = /^(?<key>[A-Za-z_][A-Za-z0-9_]*):/u;
 const PLACEHOLDER = /\{\{[a-z_]+\}\}/u;
 const HEADING_PATH = /^## `([^`]+)`/u;
 const FOLDER = /`(celorus\/[^`]*\/)`/gu;
-const BLOCK = /^## `(celorus\/\.obsidian\/[a-z-]+\.json)`\n\n```json\n([\s\S]*?)\n```$/gmu;
 // What a file browser leaves in a folder, by name: none of these is a page, and none is empty.
 const LEAVINGS = new Set([".DS_Store", ".localized", ".gitkeep"]);
 
@@ -484,8 +483,8 @@ function ownPath(desk, file) {
 }
 
 // The files update_desk is sent from a laptop through the link (lib/workingsets.json, its wide list):
-// .gitignore, and under celorus/ every path under no hidden name, and of the hidden ones exactly
-// these: each of its dot_files, a file named as in its dot_names with no hidden folder on its way,
+// .gitignore, the desk folder's own graph, and under celorus/ every path under no hidden name, and
+// of the hidden ones exactly these: each of its dot_files, a file named as in its dot_names with no hidden folder on its way,
 // a spare in one of its spares_in folders, and a file directly in the views folder when its views
 // word is all (it is none: the update reads no old view page). The views folder is matched by its
 // own name, case aside, never by a look-alike. A folder counts when no part of it is hidden. The update reads no other file
@@ -511,11 +510,12 @@ function updateReads(rel, { folder = false } = {}) {
 }
 
 // What the update reads, by its path in the desk, each with its file (null for a folder):
-// .gitignore, and every folder and file under celorus/ the update reads (updateReads). Folders
-// count, since the update adds the ones the desk lacks.
+// .gitignore, the desk folder's own graph, and every folder and file under celorus/ the update
+// reads (updateReads). Folders count, since the update adds the ones the desk lacks.
 function updateInputs(desk) {
   const out = [];
   if (isFile(path.join(desk, ".gitignore"))) out.push([".gitignore", path.join(desk, ".gitignore")]);
+  if (graphAbove(desk) !== null) out.push([GRAPH_ABOVE, graphAbove(desk)]);
   const root = path.join(desk, "celorus");
   for (const rel of walk(root)) {
     if (OBSIDIAN_CHURN.test(rel)) continue;
@@ -770,15 +770,11 @@ function emptyFolders() {
   return V.sortedText(new Set([...part.matchAll(FOLDER)].map((m) => m[1])));
 }
 
-// The Obsidian settings files obsidian.md writes, each [path, text].
-function obsidianBlocks() {
-  return [...readText(OBSIDIAN).matchAll(BLOCK)].map((m) => [m[1], m[2]]);
-}
-
-// What a graph shows on a desk where nobody chose it: what we wrote until 0.23.85, in celorus/ and,
-// with a day view, in the folder above it, and what Obsidian writes for itself.
+// What a graph shows on a desk where nobody chose it: what we wrote before 0.23.86, in celorus/ and,
+// with a day view, in the folder above it, and, in celorus/ alone, what Obsidian writes for itself.
+// The folder above may be a person's own notes, and there Obsidian's own graph is theirs.
 const colours = (pairs) => pairs.map(([query, rgb]) => ({ query, color: { a: 1, rgb } }));
-const graphsNotChosen = (today) => [
+const graphsNotChosen = (today, rel) => [
   { search: "[type:person] OR [type:family] OR [type:firm] OR [type:seat]", showOrphans: true, hideUnresolved: true, colorGroups: today.colorGroups },
   {
     search: "path:celorus/people OR path:celorus/families OR path:celorus/firms OR path:celorus/seats",
@@ -791,7 +787,7 @@ const graphsNotChosen = (today) => [
       ["path:celorus/seats", 4171451],
     ]),
   },
-  { search: "", showOrphans: true, hideUnresolved: false, colorGroups: [] },
+  ...(rel === GRAPH_ABOVE ? [] : [{ search: "", showOrphans: true, hideUnresolved: false, colorGroups: [] }]),
 ];
 
 // The text of a settings file a desk has, brought up to today's: a graph nobody chose shows what
@@ -811,7 +807,7 @@ function settingNow(rel, read) {
   if (have === null || typeof have !== "object") return null;
   if (kind === "graph") {
     const same = (was) => Object.keys(was).every((key) => isDeepStrictEqual(have[key], was[key]));
-    if (!graphsNotChosen(today).some(same)) return null;
+    if (!graphsNotChosen(today, rel).some(same)) return null;
     const { search, showOrphans, hideUnresolved, colorGroups } = today;
     return JSON.stringify({ ...have, search, showOrphans, hideUnresolved, colorGroups }, null, 2);
   }
@@ -820,6 +816,13 @@ function settingNow(rel, read) {
     today.items.find((now) => item && item.type === "search" && item.title === now.title && `(${item.query}) -path:"merges/"` === now.options.search);
   if (!have.items.some(graphOf)) return null;
   return JSON.stringify({ ...have, items: [today.items[0], ...have.items.map((item) => graphOf(item) || item)] }, null, 2);
+}
+
+// The graph of the folder above celorus/, brought up to date, or null. A missing one is never
+// written: a link older than this engine does not send it, so it may only look missing here.
+function graphAboveNow(desk) {
+  const above = graphAbove(desk);
+  return above === null ? null : settingNow(GRAPH_ABOVE, () => readText(above));
 }
 
 function fill(template, values) {
@@ -1599,6 +1602,8 @@ function writeModelPagesAndSettings(run, modelDir, packDir) {
   const settings = obsidianBlocks()
     .map(([rel, body]) => [rel, isFile(at(run.desk, rel)) ? settingNow(rel, () => readText(at(run.desk, rel))) : body])
     .filter(([, text]) => text !== null);
+  const above = graphAboveNow(run.desk);
+  if (above !== null) settings.push([GRAPH_ABOVE, above]);
   for (const [rel, text] of settings) run.write(rel, text);
   if (settings.length) {
     run.notes.push("Obsidian settings are added or brought up to date: shut Obsidian before saying yes, or it writes over them when it closes.");
@@ -2122,6 +2127,8 @@ module.exports = {
   UpdateStopped,
   obsidianBlocks,
   settingNow,
+  graphAboveNow,
+  refuseLinks,
   repoint,
   flatten,
   dumpPage,

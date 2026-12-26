@@ -11,8 +11,11 @@
 //   - log_action: desk-log.md. add_follow_up: queues/follow-ups.md and the conversation's page.
 //     assign_lead: queues/supplied.md. write_conversation: the day's conversations of that
 //     family on that channel. write_brief: the day's brief of that kind for that family.
-//     register_routine: scheduled.md. take_leads: every page in people/, families/ and firms/ (on
-//     a graph, its shared part's), as a new page takes no name one of them has.
+//     register_routine: scheduled.md. take_leads: every page in people/ and firms/ (on a graph,
+//     its shared and personal parts'), where it finds a lead and a company the desk has, and the
+//     name alone of each in families/, as a page with no text, as a new page takes no name the
+//     desk has. The families, then the companies, stay home when the call would pass the server's
+//     count of files or its size, and `left` names them.
 // Six desk-wide tools send the desk's celorus/ folder, never the folder that holds it, which may
 // be a whole working repository: every plain file in celorus/ that is UTF-8 text, but nothing whose
 // path has a part that starts with a dot (.celorus/, .git/, a tool's settings, an editor's or
@@ -20,7 +23,9 @@
 // paths the tool reads, each named exactly in the list; and beside celorus/, the files the desk's
 // sent items name in their `file:` lines, where the engine's check looks for them (check/rules.js
 // C05). Those and the dot paths are the only files sent from outside celorus/:
-//   - update_desk: the desk's .gitignore, the four vault settings in celorus/.obsidian/, and a
+//   - update_desk: the desk's .gitignore, the desk folder's own graph (.obsidian/graph.json, passed
+//     over where the update itself would leave it: a link, or one it may not read and write), the
+//     four vault settings in celorus/.obsidian/, and a
 //     .gitkeep inside celorus/, each of which it writes only when it is missing (update/update.js),
 //     and every page of celorus/.views/, as its plan is a digest of every file under celorus/;
 //   - render_view: the four Obsidian settings at the desk folder, which it writes only when they
@@ -63,6 +68,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { headOf, hiddenName, readPage } = require("../../engine/lib/desk.js");
+const { GRAPH: GRAPH_ABOVE, graphAbove } = require("../../engine/lib/settings.js");
 const LIST = require("../../engine/lib/workingsets.json");
 const { LinkError } = require("./errors.js");
 const P = require("./paths.js");
@@ -121,8 +127,9 @@ function fill(template, args) {
   return ok ? out : null;
 }
 
-// A writer's own pages, by their paths on a desk, from its arguments: { files, series }. `series`
-// is a folder and the pattern its pages' names must match.
+// A writer's own pages, by their paths on a desk, from its arguments: { files, series, folders,
+// nameFolders }. `series` is a folder and the pattern its pages' names must match; `folders` go
+// whole, and `nameFolders` go as names.
 function rulePages(tool, args) {
   const rule = LIST.narrow[tool];
   const files = [];
@@ -139,7 +146,7 @@ function rulePages(tool, args) {
     const stem = fill(one.name, args);
     if (stem !== null) series.push([one.folder, new RegExp(`^${stem}${one.numbered ? "(-[0-9]+)?" : ""}\\.md$`, "u")]);
   }
-  return { files, series, folders: list(rule.folders) };
+  return { files, series, folders: list(rule.folders), nameFolders: list(rule.folder_names) };
 }
 
 // Where a call reads and writes: one place for a desk, and on a seat's graph the seat's desk and,
@@ -187,23 +194,25 @@ function namesUnder(root, rel) {
   return fs.readdirSync(path.join(root, rel)).sort();
 }
 
+const sizeOf = (files) => Object.entries(files).reduce((sum, [rel, text]) => sum + Buffer.byteLength(rel, "utf8") + Buffer.byteLength(text, "utf8"), 0);
+
 // The file at `rel` in a place, as text, into `files` by its path in the call; nothing when absent.
-function take(files, place, rel, notText) {
+// One that is too big or not text refuses the call, or goes by its name alone (`orName`).
+function take(files, place, rel, notText, orName = false) {
   const sent = place.prefix + rel;
   if (!P.pathOk(sent)) return;
   const data = P.readBytes(place.root, rel);
   if (data === null) return;
-  if (data === P.TOO_BIG) throw P.tooBig(sent);
-  const text = P.textOf(data);
-  if (text === null) throw new LinkError("not_text", notText(sent));
-  files[sent] = text;
+  const text = data === P.TOO_BIG ? null : P.textOf(data);
+  if (text === null && !orName) throw data === P.TOO_BIG ? P.tooBig(sent) : new LinkError("not_text", notText(sent));
+  files[sent] = text ?? "";
 }
 
 function narrow(places, tool, args) {
-  const { files: own, series, folders } = rulePages(tool, args);
+  const { files: pages, series, folders, nameFolders } = rulePages(tool, args);
   const wanted = new Map();
   const want = (place, rel) => wanted.set(place.prefix + rel, [place, rel]);
-  for (const rel of [...LIST.base, ...own]) for (const [place, at] of candidates(places, rel)) want(place, at);
+  for (const rel of [...LIST.base, ...pages]) for (const [place, at] of candidates(places, rel)) want(place, at);
   for (const [place, folder] of candidates(places, `${LIST.seat_pages}/x`).map(([p, at]) => [p, path.posix.dirname(at)])) {
     for (const name of namesUnder(place.root, folder)) if (name.endsWith(".md") && HANDLE.test(name.slice(0, -3))) want(place, `${folder}/${name}`);
   }
@@ -212,18 +221,32 @@ function narrow(places, tool, args) {
       for (const name of namesUnder(place.root, at)) if (pattern.test(name)) want(place, `${at}/${name}`);
     }
   }
-  for (const folder of folders) {
-    const at = places[0].kind === "graph" ? `${DESK}/${GRAPH.parts[0]}/${folder}` : `${DESK}/${folder}`;
-    for (const name of namesUnder(places[0].root, at)) if (name.endsWith(".md") && !isDot(name)) want(places[0], `${at}/${name}`);
-  }
   const common = places.find((place) => place.kind === "common");
   if (common) for (const sent of GRAPH.narrow_common) want(common, sent.slice(common.prefix.length));
   const files = {};
+  const notRead = (sent) => `${sent} is not UTF-8 text, so the desk cannot read it. Nothing was sent.`;
   for (const key of [...wanted.keys()].sort()) {
     const [place, rel] = wanted.get(key);
-    take(files, place, rel, (sent) => `${sent} is not UTF-8 text, so the desk cannot read it. Nothing was sent.`);
+    take(files, place, rel, notRead);
   }
-  return { files, skipped: 0 };
+  // Each folder fits whole or stays home, but the first. A lead is never refused for a company: a
+  // page in firms/ or a graph's personal part that cannot be sent goes by its name.
+  const own = places[0];
+  const left = [];
+  for (const [n, folder] of [...folders, ...nameFolders].entries()) {
+    const under = own.kind === "graph" ? GRAPH.parts.slice(0, 2).map((part) => `${DESK}/${part}/${folder}`) : [`${DESK}/${folder}`];
+    const held = under.flatMap((at) => namesUnder(own.root, at).filter((name) => name.endsWith(".md") && !isDot(name)).map((name) => `${at}/${name}`));
+    const some = {};
+    const many = Object.keys(files).length + held.length > P.CAPS.files;
+    for (const rel of n > 0 && many ? [] : held) {
+      const sent = own.prefix + rel;
+      if (folders.includes(folder)) take(some, own, rel, notRead, folder === "firms" || rel.startsWith(`${DESK}/${GRAPH.parts[1]}/`));
+      else if (P.pathOk(sent) && !(sent in files)) some[sent] = "";
+    }
+    if (n > 0 && (many || sizeOf(files) + sizeOf(some) > P.CAPS.totalBytes)) left.push(folder);
+    else Object.assign(files, some);
+  }
+  return { files, skipped: 0, left };
 }
 
 // The day `days` after the day `day` (YYYY-MM-DD), or null for no day.
@@ -254,15 +277,17 @@ const isDot = hiddenName;
 // Whether a desk-wide call opens a folder of the desk at `rel` whose path has a dot part, and
 // whether it sends a file there: only the dot paths its list names, each exactly; the views folder
 // by its own name, case aside, never a look-alike of it.
-function dotRules(tool, args, today) {
+function dotRules(tool, args, today, root) {
   const spec = LIST.wide[tool];
+  const passed = tool === "update_desk" && graphAbove(root) === null ? GRAPH_ABOVE : null;
+  const files = list(spec.dot_files).filter((rel) => rel !== passed);
   const views = viewsSent(spec.views, args, today);
-  const named = (rel) => list(spec.dot_files).includes(rel);
+  const named = (rel) => files.includes(rel);
   const spareIn = (folder, name) => SPARE.test(name) && list(spec.spares_in).includes(folder);
   return {
     opens(rel) {
       if (rel.toLowerCase() === VIEWS) return spec.views !== "none" || list(spec.spares_in).includes(VIEWS);
-      return list(spec.dot_files).some((f) => f.startsWith(`${rel}/`)) || list(spec.spares_in).some((f) => f === rel || f.startsWith(`${rel}/`));
+      return files.some((f) => f.startsWith(`${rel}/`)) || list(spec.spares_in).some((f) => f === rel || f.startsWith(`${rel}/`));
     },
     sends(folder, name) {
       const rel = folder === "" ? name : `${folder}/${name}`;
@@ -317,7 +342,7 @@ function attachments(files, place) {
 function wide(places, tool, args, today) {
   const files = {};
   let skipped = 0;
-  const desk = dotRules(tool, args, today);
+  const desk = dotRules(tool, args, today, places[0].root);
   const none = { opens: () => false, sends: () => false };
   // The plain file at `rel` in a place, into `files` as text; one that is not text is passed over
   // and counted, but a page under celorus/ (or the common space) that is not UTF-8 refuses.
@@ -440,12 +465,8 @@ function workingSet(root, tool, args, { today = new Date().toISOString().slice(0
   const given = args && typeof args === "object" && !Array.isArray(args) ? args : {};
   const { contract, places } = placesOf(root);
   const out = NARROW_TOOLS.includes(tool) ? narrow(places, tool, given) : wide(places, tool, given, today);
-  let total = 0;
-  for (const [rel, text] of Object.entries(out.files)) {
-    total += Buffer.byteLength(rel, "utf8") + Buffer.byteLength(text, "utf8");
-    if (total > P.CAPS.totalBytes) {
-      throw new LinkError("too_big", `The pages this call needs come to more than the desk server takes (${P.CAPS.totalBytes} bytes). Nothing was sent.`);
-    }
+  if (sizeOf(out.files) > P.CAPS.totalBytes) {
+    throw new LinkError("too_big", `The pages this call needs come to more than the desk server takes (${P.CAPS.totalBytes} bytes). Nothing was sent.`);
   }
   return { ...out, contract, places };
 }

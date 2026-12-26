@@ -342,7 +342,8 @@ In seat mode, open the `todays-leads` skill first. Then say only this, in one me
    access to Celorus's data." once, and go on.
 3. Where `pull` answered `not_connected`, in place of a `save`: "To keep a copy of it in your own
    drive too, connect your drive on your Celorus dashboard, under Your AI agent."
-4. How to open the desk from now on, as *When the desk is on this computer* says, ending with
+4. The picture, once, as *The picture of the desk* below gives it.
+5. How to open the desk from now on, as *When the desk is on this computer* says, ending with
    "There, say: Milan, open my day".
 
 In desk mode, and on a refresh, from `scaffold_desk`'s answer, never from a count of your own:
@@ -357,6 +358,12 @@ In desk mode, and on a refresh, from `scaffold_desk`'s answer, never from a coun
   In Codex, first say how to open the desk's folder, as *When the desk is on this computer* does.
   Then one line: on this desk's first day it shows a made-up sample morning, so they see how a
   day looks before their own leads are on it.
+- After a set-up, not a refresh, the picture, as *The picture of the desk* below gives it.
+
+**The picture of the desk.** Say it in this one sentence, with no link and no command: "To see
+your people, companies and calls as a picture, open the folder `celorus` inside your desk in
+Obsidian, a free app, and choose its graph view, where the button 'Start timelapse animation'
+plays how it grew; without Obsidian your desk works in full."
 
 In desk mode, the operator's, then say that the rest of the setup is Celorus's to do, not
 the firm's. Our people do it with the desk, it is part of what we deliver, and it runs in

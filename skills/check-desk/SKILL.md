@@ -5,10 +5,11 @@ description: >-
   kind, a missing detail, a word on no list, a link to nothing, a connection with no proof, a
   guess drawn as a line, contact details on a person who was only named, a name with no
   source, two pages that may be the same, a layout slip. Rebuilds the generated views, answers
-  "who can introduce me to <name>?" with the ranked paths over the desk's own pages, and merges
-  two pages that are one, with an undo. Use when someone says "check my desk", "what needs
-  attention", "rebuild the views", "who can introduce me to", "merge these two", or after any
-  skill writes a page. It lists and never blocks, and never sends a mail or a message. Free;
+  "who can introduce me to <name>?" with the ranked paths over the desk's own pages, shows the
+  desk's network as a picture, and merges two pages that are one, with an undo. Use when someone
+  says "check my desk", "what needs attention", "rebuild the views", "who can introduce me to",
+  "show my network", "open my network", "who do I know", "merge these two", or after any skill
+  writes a page. It lists and never blocks, and never sends a mail or a message. Free;
   each change it makes to the desk asks for a free Celorus sign-in before it is made.
 ---
 
@@ -176,7 +177,15 @@ local offset (leave `now` out for this machine's clock). It rebuilds, each page 
 Each view `make` writes carries `generated_by: celorus-plugin <version> render_views` in its header and says
 "Generated; edit the pages, never this view." A name with no page on the desk is written plain,
 never as a link, since a link to a page that is not there offers to make an empty one. Its rows
-fall in the same order every time, so a rebuild over an unchanged desk changes only the moment.
+fall in the same order every time, so a rebuild over an unchanged desk changes only the moment and
+the line of numbers.
+
+After a rebuild the person asked for, say `check_desk`'s `growth` as it came, on a line of its own:
+how many people, companies and calls the desk holds, and how many are new in the last seven days.
+The page who-knows-whom opens with the same line. Never count them yourself. Then say once: "In
+Obsidian, open the folder `celorus` inside your desk, then the graph view; the button 'Start
+timelapse animation' plays how it grew." A person who says they have no Obsidian needs none: the
+pages and the line say the same.
 
 It does not write a path page: a `path-to-<file name>.md` page is written as "Who can introduce
 me to someone" says. When a model page cannot be read, it refuses and names that page, and
@@ -220,9 +229,12 @@ name, title or alias it is, walks the desk's own pages, writes
 `celorus/views/path-to-<file name>.md` whole, and answers with:
 
 - `page`: the page it wrote. Show that page from this path, never retyped into the answer.
-- `summary`: its own sentence about the page. Say it as it came.
+- `summary`: its own words about the page. Where the desk itself has stopped the person asked
+  about, or its never-say page could not be read, they say so first. Say them as they came.
 - `paths_found`, `paths_kept`, `paths_folded` and `paths_shown`: the numbers, when the person
   asks for one. Say them as the tool gave them.
+- `left_out`, where it is there: one sentence for each person the desk itself has stopped who
+  would have been on a way. Say each as it came, and never suggest that person all the same.
 - `to` and `title`: the page the question was about.
 
 A refusal names what it takes. Where two pages share the name, the refusal lists their file
@@ -253,6 +265,10 @@ No page named <file name> is on this desk.
 ```
 
 ```text
+No other path was found from a seat, or someone you are in conversation with, to [[<file name>]].
+```
+
+```text
 Nothing on this desk connects a seat, or someone you are in conversation with, to [[<file name>]].
 ```
 
@@ -273,6 +289,34 @@ above the diagram hold every path.
 
 This page covers the desk's own pages only. It never reads outside the desk folder and
 never claims a path it cannot show a proof line for.
+
+Where the answer named a way and the desk folder is on this computer, end with one line: "Say
+'show my network' to see the way."
+
+## Show my network
+
+When someone says "show my network", "open my network" or "who do I know", call `show_network`. It
+makes one page of everyone on the desk: the calls and ties that join them, how it grew, and the
+leads someone they have spoken with can introduce them to. It writes nothing on the desk and sends
+nothing anywhere, so it needs no sign-in. Call it each time they ask, so the page is today's.
+"Who do I know at <company>" asks for names, not the picture: answer it with the people whose pages
+name that company, and never call the tool for it.
+
+- Say the tool's `said` as it came. Where `file` is null nobody is on the desk yet: say that and
+  end there.
+- The page is `file` in `~/.celorus/network/`. Where this session can run a command on the
+  person's computer, open it in their own browser with the computer's opener:
+  `open ~/.celorus/network/<file>` on a Mac, `xdg-open ~/.celorus/network/<file>` on Linux,
+  `cmd /c start "" "%USERPROFILE%\.celorus\network\<file>"` on Windows.
+- Say where it is, in a line of its own: "Your network is open in your browser:
+  ~/.celorus/network/<file>", or "Your network is a page on this computer:
+  ~/.celorus/network/<file>" where it was not opened, and always on Windows.
+- Never open it through the app's own browser pane or the Chrome extension, and never draw it in
+  the chat: the page is the tool's file alone.
+- Then say each sentence of `left_out`, and `unread`, as they came.
+- The page needs the desk folder on this computer. Where there is none, never offer it; asked for
+  it, say: "I draw your network from the desk folder on your own computer. Open your AI in that
+  folder and ask me there. If you have no desk yet, say 'set up my desk' on that computer first."
 
 ## Merge two pages
 

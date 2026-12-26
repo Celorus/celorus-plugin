@@ -21,10 +21,8 @@ const { readDesk, readCommon, comparePaths } = require("../lib/desk.js");
 const L = require("./layout.js");
 
 // The desk read whole (lib/desk.js readDesk), and a graph as its view.
-function readView(folder) {
-  const read = readDesk(folder);
-  return read.layout === L.LAYOUT ? graphView(read) : read;
-}
+const readView = (folder) => viewOf(readDesk(folder));
+const viewOf = (read) => (read.layout === L.LAYOUT ? graphView(read) : read);
 
 function graphView(read) {
   const at = L.commonOfGraph(read.root);
@@ -66,4 +64,4 @@ function commonStems(read) {
   return common === null ? [] : common.pages.filter((p) => p.rel.endsWith(".md")).map((p) => L.stemOf(p.rel));
 }
 
-module.exports = { readView, readInPlace, commonStems };
+module.exports = { readView, viewOf, readInPlace, commonStems };

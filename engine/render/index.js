@@ -262,9 +262,9 @@ function renderView(args = {}) {
   const settings = settingsDue(root);
   // an empty page or sentences file is named as empty, never read as a page or sentences: no file
   // render_view writes is at its path before it is whole (files.writeAll), so a kill never leaves
-  // one. A settings file already there is the person's own, empty or not, and is never opened,
-  // written or named (obsidian.js); a kill leaves a missing setting missing, and the next render
-  // writes it.
+  // one. A settings file already there is never written or named, and one that is not ours means the
+  // folder is a person's, who gets none (obsidian.js); a kill leaves a missing setting missing, and
+  // the next render writes it.
   const present = [...(hasPage ? [pageRel] : []), ...(hasSaved ? [savedRel] : [])];
   const empty = emptyFiles(root, present);
   if (empty.length) {

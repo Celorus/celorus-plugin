@@ -15,7 +15,9 @@
 // sign-out go back there: the token file keeps a word for the address (`at`), never the address,
 // and a file with no word is one of those. Each address's token exchange has its own purpose.
 //
-// The client is the desk server's public client: it holds no secret, signs in by PKCE, and has
+// The client is the desk's own public client, whose key opens the desk and nothing else. A sign-in
+// kept from an earlier release was made by the client before it, so its renewal and its sign-out go
+// on under that one until it ends. Each holds no secret, signs in by PKCE, and has
 // one registered loopback address. Its id is public by design. It lives here, in the link's own
 // code, and not in the plugin's server declarations, where a pinned id would stop another
 // harness from registering a client of its own.
@@ -30,16 +32,18 @@ const AMAZON_TOKEN_URL = "https://celorus-mcp.auth.ap-south-1.amazoncognito.com/
 const AMAZON_LOGOUT_URL = "https://celorus-mcp.auth.ap-south-1.amazoncognito.com/logout";
 const REVOKE_URL = "https://auth.celorus.com/oauth2/revoke";
 const AMAZON_REVOKE_URL = "https://celorus-mcp.auth.ap-south-1.amazoncognito.com/oauth2/revoke";
-const CLIENT_ID = "3c77g9j943h4bn7js75e4nga6u";
+const CLIENT_ID = "6kamtrnm3628kdumh8qemldc89";
+const BEFORE_CLIENT_ID = "3c77g9j943h4bn7js75e4nga6u";
 const REDIRECT_URI = "http://localhost:8484/callback";
-// What the sign-in asks for: the desk server's own access (`celorus-mcp/invoke`), and who is
+// What the sign-in asks for: the desk's own access (`celorus-mcp/desk`), and who is
 // signing in (`openid email`), so the sign-in's answer carries an id token with the address. The
 // address is shown once, on the page that ends the sign-in, and kept nowhere (lib/token.js). The
 // plugin never asks for it again, though the tokens it keeps would let it (a renewal brings a new
 // id token, dropped unread; the access token could ask the pool's userInfo page). The client
 // allows exactly these three. Nothing else is asked for: no profile, and
 // never a scope of any mail, calendar or file service.
-const SCOPE = "openid email celorus-mcp/invoke";
+const SCOPE = "openid email celorus-mcp/desk";
+const BEFORE_SCOPE = "openid email celorus-mcp/invoke";
 const SETUP_PAGE = "https://app.celorus.com/dashboard/setup";
 
 const PINNED = Object.freeze({ make: MAKE_URL, token: TOKEN_URL, amazon_token: AMAZON_TOKEN_URL, revoke: REVOKE_URL, amazon_revoke: AMAZON_REVOKE_URL });
@@ -47,10 +51,11 @@ const PINNED = Object.freeze({ make: MAKE_URL, token: TOKEN_URL, amazon_token: A
 // How a sign-in was made, by the word the token file keeps: its client and what it asked for, its
 // token exchange and the end of its key (each with its purpose), and its sign-out page. NOW_AT is where a sign-in is made.
 const SIGNED_IN_AT = Object.freeze({
-  celorus: Object.freeze({ client: CLIENT_ID, scope: SCOPE, token: TOKEN_URL, purpose: "token", revoke: REVOKE_URL, ends: "revoke", logout: LOGOUT_URL }),
-  amazon: Object.freeze({ client: CLIENT_ID, scope: SCOPE, token: AMAZON_TOKEN_URL, purpose: "amazon_token", revoke: AMAZON_REVOKE_URL, ends: "amazon_revoke", logout: AMAZON_LOGOUT_URL }),
+  desk: Object.freeze({ client: CLIENT_ID, scope: SCOPE, token: TOKEN_URL, purpose: "token", revoke: REVOKE_URL, ends: "revoke", logout: LOGOUT_URL }),
+  celorus: Object.freeze({ client: BEFORE_CLIENT_ID, scope: BEFORE_SCOPE, token: TOKEN_URL, purpose: "token", revoke: REVOKE_URL, ends: "revoke", logout: LOGOUT_URL }),
+  amazon: Object.freeze({ client: BEFORE_CLIENT_ID, scope: BEFORE_SCOPE, token: AMAZON_TOKEN_URL, purpose: "amazon_token", revoke: AMAZON_REVOKE_URL, ends: "amazon_revoke", logout: AMAZON_LOGOUT_URL }),
 });
-const NOW_AT = "celorus";
+const NOW_AT = "desk";
 // A token file from an earlier release keeps no word, and is read as a sign-in on the Amazon address.
 const BEFORE_AT = "amazon";
 
@@ -75,6 +80,7 @@ function signedInAt(at) {
 module.exports = {
   AUTHORIZE_URL,
   BEFORE_AT,
+  BEFORE_CLIENT_ID,
   CLIENT_ID,
   MAKE_URL,
   NOW_AT,

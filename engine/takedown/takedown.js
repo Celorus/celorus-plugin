@@ -10,8 +10,8 @@
 // its folder when the set-up made it and nothing else is in it; the plugin; and last the desk
 // folder, only when the set-up record reads whole and says the set-up made it, and its .gitignore
 // is gone or holds nothing of the firm's (what else is in the folder stays, named, to move out
-// first), else what the desk put in it: the folder celorus, its scratch folder .celorus, and its
-// lines in the file .gitignore, the file itself only when the record says the set-up made it and,
+// first), else what the desk put in it: the folder celorus, its scratch folder .celorus, the
+// Obsidian settings .obsidian where the set-up made the desk folder, and its lines in the file .gitignore, the file itself only when the record says the set-up made it and,
 // once the desk's lines and every blank line are taken out, nothing is left in it; otherwise the
 // firm's lines stay, each named as the file holds it, and the folder stays. Every step passes one
 // guard before it names a path for removal or edit (`look`): what stands there is looked at, never
@@ -93,8 +93,8 @@ function leftAlone(rel, kind, seen) {
 }
 
 // What the desk puts in its folder: its celorus folder, its hidden scratch beside it (the
-// workday skills write it), and its .gitignore.
-const DESK_OWN = Object.freeze(["celorus", ".celorus", ".gitignore"]);
+// workday skills write it), its .gitignore, and the settings Obsidian opens that folder with.
+const DESK_OWN = Object.freeze(["celorus", ".celorus", ".gitignore", ".obsidian"]);
 
 // The entries of the desk folder the desk did not make, by name, sorted; null when the folder
 // cannot be listed.
@@ -337,6 +337,18 @@ function takeDown(desk) {
         path: ".celorus",
         where: "in the desk folder",
         say: "Delete the folder .celorus from the desk folder, by hand: the desk's scratch, which its skills write and which may be deleted at any time. Deleting it also deletes this seat's snapshot key, and snapshots taken before then can no longer be checked.",
+      });
+    }
+    // The settings Obsidian opens the desk folder with, named only where the set-up made that
+    // folder and so wrote them: in a folder that was there they may be the firm's own.
+    const picture = has(".") ? look(path.join(desk, ".obsidian"), "folder") : { at: "absent" };
+    if (picture.at === "other") stays.push({ what: ".obsidian", say: leftAlone(".obsidian", "folder", picture) });
+    else if (picture.at === "ok") {
+      add({
+        remove: "folder",
+        path: ".obsidian",
+        where: "in the desk folder",
+        say: "Delete the folder .obsidian from the desk folder, by hand: how Obsidian opens this folder, which the set-up wrote. Keep it if you still open this folder in Obsidian.",
       });
     }
     // The file itself is named only where the set-up made it, and only when nothing of the

@@ -122,9 +122,10 @@ written. Say that as it came, and stop.
    (never the changes pages), the pack pages if the desk has a pack, any missing required
    page from `scaffold.md`, any missing Obsidian setting from `obsidian.md` exactly as it is
    written there, and any missing `.gitignore` line. A graph or a bookmark in Obsidian that nobody
-   changed is brought up to today's; never overwrite a setting the person changed. When a setting
-   is written, the preview says to shut Obsidian before saying yes, since
-   Obsidian writes over its settings when it closes. The seat file is the person's to claim:
+   changed is brought up to today's, and so is a graph of ours that nobody changed in the folder
+   above `celorus/`; never overwrite a setting the person changed. When a setting is written, the preview
+   says to shut Obsidian before saying yes, since Obsidian writes over its settings when it
+   closes. The seat file is the person's to claim:
    the update never writes one.
 10. **Stamping the versions.** Set `model_version`, and `pack` and `pack_version` when there
     is a pack, in `desk.md`.

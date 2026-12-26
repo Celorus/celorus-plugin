@@ -145,7 +145,7 @@ else: the name from `title`; the clock from `clock`; what happened from `what_ju
 and from the rows under `follow_up`, `reply`, `supplied` and `book_moment`, every kind the
 row carries; why it sits where it does from `order_why`; the source from `source`; the page
 from `page_as_of`, or, where `no_page` is `true`, the words the row shape below gives a lead
-with no page. Where `no_clock` or `clock_not_listed` holds words, say them as they came.
+with no page. Where `no_clock`, `clock_not_listed` or `stopped` holds words, say them as they came.
 
 `order_rule` is the tool's sentence for how every row is placed: the day's order of clocks,
 the order the kinds run in, the tiers, and the day. Write it as it came, on a line above

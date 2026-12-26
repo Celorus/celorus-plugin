@@ -37,6 +37,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { headOf } = require("../../engine/lib/desk.js");
 const { refuseLinkedRoot } = require("../../engine/lib/linkedroot.js");
+const { obsidianBlocks, settingsFiles } = require("../../engine/lib/settings.js");
 const { writePage } = require("./apply.js");
 const base = require("./base.js");
 const desks = require("./desks.js");
@@ -597,6 +598,27 @@ function checkFirm(firm, seat = null) {
   }
 }
 
+// Obsidian's settings on a desk that has just come to this computer, as set-up and a day view write
+// them: a copy holds none. One that is there stays, and one that cannot be written here comes with
+// the next day view or "update my desk".
+function settingsHere(root) {
+  let files = [];
+  try {
+    files = [...obsidianBlocks(), ...Object.entries(settingsFiles())];
+  } catch {
+    // the plugin's own page of them cannot be read here
+  }
+  for (const [rel, text] of files) {
+    try {
+      if (P.standing(root, rel) !== "absent") continue;
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      writePage(root, rel, Buffer.from(text, "utf8"));
+    } catch {
+      // the desk is here all the same
+    }
+  }
+}
+
 // The first bring-down: `into`, a new or empty folder, becomes the firm folder of the seat's desk.
 // { root, result, before, state }: the seat's folder the pull ended on, its answer, and on a desk
 // brought down the words and state its answer starts with.
@@ -655,7 +677,10 @@ async function bringDown(into, d) {
     undo(made);
     throw err;
   }
-  if (result.structuredContent.state === "pulled") return { root: seat, result, before: "Brought this seat's desk down from its storage onto this computer. ", state: "brought_down" };
+  if (result.structuredContent.state === "pulled") {
+    settingsHere(seat);
+    return { root: seat, result, before: "Brought this seat's desk down from its storage onto this computer. ", state: "brought_down" };
+  }
   // a pull that stopped part way holds what it wrote, and is remembered: the same `into`, or a
   // pull with nothing named, ends it. Any other answer wrote nothing of the storage's, and the
   // bring-down leaves nothing of its own
@@ -717,4 +742,4 @@ async function pull(input, deps) {
   return found && out.structuredContent.state === "pulled" ? withFolder(out, root, d, { before, state }) : out;
 }
 
-module.exports = { GITIGNORE_LINES, pull, shownPath, takes };
+module.exports = { GITIGNORE_LINES, pull, settingsHere, shownPath, takes };

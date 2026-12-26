@@ -12,12 +12,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { Refusal } = require("../lib/refusal.js");
-const { linkSpans, linkName, bareLinkNames } = require("../check/text.js");
+const { linkSpans, linkName, bareLinkNames, linksIn, proofMatch } = require("../check/text.js");
 const { sha256 } = require("../update/digest.js");
 const { pyStrip } = require("../write/text.js");
 const { deskHeadNamed } = require("../write/facts.js");
 const { unlink, readTable } = require("./desk.js");
-const { splitPage } = require("../lib/desk.js");
+const { NOT_UTF8, PAGE_UNREAD, splitPage } = require("../lib/desk.js");
 const { withGeneratedBy } = require("../write/pages.js");
 const { crmExport, nameKey } = require("./export.js");
 const S = require("./systems.js");
@@ -585,9 +585,9 @@ function doorRowsOf(body, file) {
   const text = doorText(file);
   const split = text === null ? null : splitPage(text);
   if (split === null || split.body !== body) return [];
-  // and a list the night's placing write can stamp again: one it refuses (a header naming
+  // and a list whose header can be stamped again: one that cannot (a header naming
   // generated_by twice, or one that does not parse) takes no write, the removal's with it
-  if (withGeneratedBy("queues/supplied.md", text, "celorus-plugin 0 place_leads").refused) return [];
+  if (withGeneratedBy("queues/supplied.md", text, "celorus-plugin 0").refused) return [];
   const widths = [];
   const rows = readTable(body, (line) => {
     const got = doorCells(line);
@@ -1911,14 +1911,31 @@ function freshestLine(desk, page) {
 }
 
 // The lines of context/never-say.md's body, a heading among them: a heading that names a lead
-// marks it as any other line does.
-function neverSayLines(desk) {
+// marks it as any other line does. And the family pages those lines name, each with its line: a
+// family stops its members (stoppedBy). A company named there stops nobody who works at it.
+function neverSay(desk) {
   const page = desk.read.pages.find((p) => p.rel === "context/never-say.md");
-  if (!page) return [];
-  return String(page.body)
+  const lines = String(page ? page.body : "")
     .split(/\r\n|\r|\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+  const families = new Map();
+  for (const { rel, head } of lines.length ? desk.read.pages : []) {
+    if (!/^families\/[^/]+\.md$/u.test(rel)) continue;
+    const stem = path.posix.basename(rel, ".md");
+    const line = lineNaming(lines, stem, { header: head || {} });
+    if (line) families.set(stem, line);
+  }
+  return { lines, families };
+}
+
+// Said where that page is there and its words cannot be read, so nobody it names is stopped; else
+// null. A page with a NUL in it, as one saved in another encoding has, is not read whole either.
+const NEVER_SAY_UNREAD = "Your never-say page, context/never-say.md, could not be read, so check these names against it.";
+function neverSayUnread(desk) {
+  const at = ["context/", "context/never-say.md"];
+  const spoilt = (p) => [PAGE_UNREAD, NOT_UTF8].includes(p.problem) || String(p.body).includes("\0");
+  return desk.read.pages.some((p) => at.includes(p.rel) && spoilt(p)) ? NEVER_SAY_UNREAD : null;
 }
 
 const WORD_CHAR = /[a-z0-9]/;
@@ -1947,6 +1964,28 @@ function leadNames(lead, page) {
   const names = [lead, lead.split("-").join(" ")];
   if (page) names.push(...pageNameTexts(page));
   return names;
+}
+
+// The first of these lines that names it by any name of leadNames, or undefined.
+function lineNaming(lines, lead, page) {
+  const names = leadNames(lead, page);
+  return lines.find((line) => names.some((name) => lineNames(line, name)));
+}
+
+// The families a person's page says they are a member of, in its header or on a line of its own.
+function familiesOf(page) {
+  const said = String(page.body || "").split("\n").map(proofMatch).filter((line) => line && line.conn === "member_of");
+  return [...linksIn(page.header.member_of), ...said.flatMap((line) => linksIn(line.target))];
+}
+
+// Why the desk itself has stopped a lead: "never-say" where a line of context/never-say.md names
+// it by any name of leadNames, that line's own words where it names a family the lead is a member
+// of, "clock" where its page's own clock is the care clock, else null.
+function stoppedBy({ lines, families }, lead, page) {
+  if (lineNaming(lines, lead, page)) return "never-say";
+  const family = page && families.size ? familiesOf(page).find((stem) => families.has(stem)) : undefined;
+  if (family) return `your never-say page says "${families.get(family).replace(/^(?:[-*+#>]+\s+)+|\.$/gu, "")}"`;
+  return page && isCareClock(unlink(page.header.clock)) ? "clock" : null;
 }
 
 // motion-spec.md's clocks, in its order, or null where its header holds no list of them that can
@@ -2045,33 +2084,29 @@ function orderWhy(first, day, clock, order, clockFrom, icp, nobodys) {
 }
 
 // One row of the answer, and its place in the order: a lead with every reason it has and its
-// clock. Handle with care is the clock of a lead a never-say line names, by any name of
-// leadNames, and of a page whose own clock says so (the key or its words, isCareClock), whatever the day's order lists. A page's
-// clock that the order does not hold places the row as reason-to-call and is said in
+// clock. Handle with care is the clock of a lead the desk has stopped (stoppedBy), whatever the
+// day's order lists. A page's clock that the order does not hold places the row as reason-to-call and is said in
 // clock_not_listed; no_clock is said only of a lead with no page or a page with no clock.
-function callRow(desk, lead, kinds, order, careLines, nobodys = false) {
+function callRow(desk, lead, kinds, order, never, nobodys = false) {
   const page = leadPage(desk, lead);
   const title = page ? desk.title(lead) : lead;
   const kindsHeld = CALL_KINDS.filter((k) => kinds.has(k));
   // each kind's rows, its most pressing first: the earliest `by` or list date, the newest moment
   for (const k of kindsHeld) kinds.get(k).sort((a, b) => byDay(a.key, b.key, k === "book moment"));
   const first = kindsHeld[0];
-  const names = leadNames(lead, page);
-  const named = careLines.some((line) => names.some((name) => lineNames(line, name)));
-  const written = page ? desk.get(page, "clock").trim() : "";
-  // a page's care clock in words is the canonical key on the row, so the split and every reader
-  // see one key
-  const onPage = isCareClock(written) ? HANDLE_WITH_CARE : written;
+  const onPage = page ? desk.get(page, "clock").trim() : "";
   let clock = REASON_TO_CALL;
   let noClock = null;
   let notListed = null;
-  // the day's order always holds handle-with-care and reason-to-call (clockOrder), so a page's own
-  // care clock is honoured whatever motion-spec.md lists
-  if (named) clock = HANDLE_WITH_CARE;
+  // a care clock in words is the canonical key on the row, so the split and every reader see one key
+  const stopped = stoppedBy(never, lead, page);
+  if (stopped) clock = HANDLE_WITH_CARE;
   else if (order.includes(onPage)) clock = onPage;
   else if (onPage) notListed = `The page's clock is ${JSON.stringify(onPage)}, which is not in the day's order of clocks, so the row is placed as ${REASON_TO_CALL}.`;
   else noClock = page ? NO_CLOCK_ON_PAGE : NO_PAGE_YET;
   const said = { lead, title, clock, kinds: kindsHeld, no_clock: noClock, clock_not_listed: notListed, ...researchCare(desk, lead) };
+  // a lead stopped by its family's name is not on the never-say page itself, so its row says the line
+  if (stopped && !["never-say", "clock"].includes(stopped)) said.stopped = stopped;
   for (const k of kindsHeld) said[CALL_KIND_KEYS[k]] = kinds.get(k).map((r) => r.fields);
   said.source = first === "supplied" ? `supplied-${kinds.get(first)[0].fields.list}` : first === "book moment" ? "book" : "follow-up";
   // Track G G10: a placed lead's tier, persona ordinal and profile version (icpTags), on the row
@@ -2192,13 +2227,13 @@ function callsForToday(desk, st, seat, day) {
   }
   const spec = motionSpec(desk);
   const order = clockOrder(spec.clocks);
-  const careLines = neverSayLines(desk);
-  const rows = [...mine].map(([lead, kinds]) => callRow(desk, lead, kinds, order, careLines)).sort(byPlace);
+  const never = neverSay(desk);
+  const rows = [...mine].map(([lead, kinds]) => callRow(desk, lead, kinds, order, never)).sort(byPlace);
   const called = rows.filter((r) => r.said.clock !== HANDLE_WITH_CARE).map((r) => r.said);
   const care = rows.filter((r) => r.said.clock === HANDLE_WITH_CARE).map((r) => r.said);
   // the rows of no seat: in no order and cut at no cap, by slug, the same for every seat that asks
   const noSeat = [...nobodys]
-    .map(([lead, kinds]) => callRow(desk, lead, kinds, order, careLines, true).said)
+    .map(([lead, kinds]) => callRow(desk, lead, kinds, order, never, true).said)
     .sort((a, b) => (a.lead < b.lead ? -1 : a.lead > b.lead ? 1 : 0));
   const { cap, no_cut: noCut } = dayCap(spec);
   const out = {
@@ -2216,7 +2251,9 @@ function callsForToday(desk, st, seat, day) {
   // a due follow-up whose `by` is no date is on no day: named, as due_follow_ups names it. An
   // export that is there but cannot be read is said in supplied_already_yours' own words, so no
   // supplied name it holds is called as new in silence; a desk with no export is the book alone.
+  const unread = rows.length || noSeat.length ? neverSayUnread(desk) : null;
   const holes = [
+    ...(unread ? [{ role: "never-say", why: unread }] : []),
     ...(noSeat.length ? [{ role: "seats", why: NO_SEAT }] : []),
     ...(!found.available && !found.none ? [{ role: "crm export", why: found.reason }] : []),
     ...[...undatedMeeting].map((lead) => ({ role: "meetings", why: undatedMeetingWhy(lead) })),
@@ -2248,6 +2285,9 @@ const WORKDAY_READS = {
 };
 
 module.exports = {
+  neverSay,
+  neverSayUnread,
+  stoppedBy,
   graphSeat,
   teamOnGraph,
   seatsSaid,

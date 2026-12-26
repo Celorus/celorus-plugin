@@ -400,6 +400,13 @@ On a no, call `soul_feedback` through `make`, for this seat, with `change` as it
 and its `value` `never`, and say you will not ask again. When that is refused, say only "I'll leave
 it for today." If they later ask for it, `ask` turns it back on.
 
+## On a Friday
+
+On a Friday, after the board, say `check_desk`'s `growth` as it came, on a line of its own: what the
+desk holds, and what is new this week. Never make this line yourself, and say nothing when it is null.
+After it, where the desk folder is on this computer: "Say 'show my network' to see it grow. The same
+folder opens in the free app Obsidian."
+
 ## The sample morning
 
 A desk set up on a person's own may hold a made-up sample morning, `celorus/.sample/morning.md`,

@@ -16,9 +16,11 @@ nothing we write switches on a way to copy it anywhere. They can switch it on th
 
 The graph opens on people, families, firms, seats and the calls that join them, each kind in its
 own colour; the copies a merge keeps are left out. A desk opened from the folder above `celorus/`
-shows the same graph: its settings there are made from this page too. The bookmarks open the other
-pictures. Obsidian then keeps the picture last opened as the graph's own, so the first bookmark
-brings the whole network back.
+shows the same graph, made from this page too: set-up writes it where it makes that folder, and the
+first day view where the folder was there already. A folder the person has opened in Obsidian
+before is theirs, and nothing is written there; an update only brings up to date a graph of ours
+that nobody has changed. The bookmarks open the other pictures. Obsidian then keeps the picture last opened as the
+graph's own, so the first bookmark brings the whole network back.
 
 ## `celorus/.obsidian/app.json`
 

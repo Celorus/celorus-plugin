@@ -14,9 +14,10 @@ const rules = require("../check/rules.js");
 const { ModelUnreadable } = require("../check/model.js");
 const { walkTo, namesOf: walkNamesOf } = require("./walk.js");
 const { fold } = require("./fold.js");
-const { renderPage, SHOWN_PATHS, NAME_RULE } = require("./page.js");
+const { renderPage, firstSaid, leftOutSaid, SHOWN_PATHS, NAME_RULE } = require("./page.js");
 const { writePathPage } = require("./write.js");
 const { commonStems } = require("../layout/graph.js");
+const { todayInIst } = require("../render/index.js");
 // Check 2, the introductions a firm's conversations offered (DESK-92): answer only.
 const { TOOLS: INTRODUCTIONS } = require("./introductions.js");
 
@@ -66,6 +67,13 @@ function targetOf(to, pages) {
   return made;
 }
 
+// The day in India at the moment `now`; the day as it is written where the moment can't be read (a short
+// offset, `+05`), so that a time never stops a save.
+function dayAt(now) {
+  const at = Date.parse(now);
+  return Number.isNaN(at) ? String(now).slice(0, 10) : todayInIst(at);
+}
+
 // The page for the question on the desk `read`, as text, and what the walk found: for E4's
 // rebuild of every path page as well as for this tool.
 function pathPage(read, target, now, findings = null) {
@@ -77,11 +85,11 @@ function pathPage(read, target, now, findings = null) {
   let kept = [];
   let folded = 0;
   if (page) {
-    walk = walkTo(read, target, findings);
+    walk = walkTo(read, target, findings, dayAt(now));
     ({ kept, folded } = fold(walk.paths, walk.people, walk.known));
   }
   const text = renderPage({ target, title, onDesk, walk, kept, now, version: pluginVersion() });
-  return { text, title, found: walk ? walk.paths.length : 0, kept: kept.length, folded };
+  return { text, title, found: walk ? walk.paths.length : 0, kept: kept.length, folded, first: firstSaid(walk), left_out: leftOutSaid(walk) };
 }
 
 function whoCanIntroduce(args = {}, { now = localNow() } = {}) {
@@ -118,7 +126,9 @@ function whoCanIntroduce(args = {}, { now = localNow() } = {}) {
     paths_kept: page.kept,
     paths_folded: page.folded,
     paths_shown: kept,
+    ...(page.left_out.length ? { left_out: page.left_out } : {}),
     summary:
+      page.first.map((said) => `${said} `).join("") +
       `Wrote ${rel}: ${page.kept} ${page.kept === 1 ? "path" : "paths"} to ${page.title}` +
       (page.folded ? `, ${page.folded} more folded into the shorter ${page.folded === 1 ? "path it restates" : "paths they restate"}` : "") +
       (page.kept > kept ? `, ${kept} shown` : "") +

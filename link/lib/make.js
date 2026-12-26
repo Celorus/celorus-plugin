@@ -27,6 +27,7 @@
 // names the link, its version and the tool it runs in, which the desk server reads to keep an
 // account's first sign-in through the link (DESK-263); nothing else rides it.
 
+const fs = require("node:fs");
 const path = require("node:path");
 const { findDesk, resolveDesk } = require("../../engine/lib/desk.js");
 const { refuseLinkedRoot } = require("../../engine/lib/linkedroot.js");
@@ -34,6 +35,7 @@ const { applyAnswer } = require("./apply.js");
 const base = require("./base.js");
 const { LinkError, passingStatus } = require("./errors.js");
 const { MAKE_URL } = require("./origins.js");
+const P = require("./paths.js");
 const queue = require("./queue.js");
 const token = require("./token.js");
 const { post } = require("./transport.js");
@@ -41,9 +43,10 @@ const { SERVED, workingSet } = require("./workingset.js");
 
 const PLUGIN_ROOT = path.resolve(__dirname, "..", "..");
 const PROTOCOL = "2025-06-18";
-// write_research_brief (DESK-381) writes its page on this computer, in ~/.celorus/briefs/: never sent.
-const STAY = ["take_down", "list_routines", "render_snapshot", "write_research_brief"];
+// write_research_brief (DESK-381) and show_network write their page on this computer, in ~/.celorus/: never sent.
+const STAY = ["take_down", "list_routines", "render_snapshot", "write_research_brief", "show_network"];
 const NOTHING = "Nothing was written.";
+const OBSIDIAN = ".obsidian";
 
 const NAME_IT_IN_FULL =
   "The link was started in the plugin folder, so it does not know the folder you work in. " +
@@ -303,6 +306,36 @@ function notMade(made) {
   );
 }
 
+// Whether a person has opened the desk folder in Obsidian: its settings folder holds a name that is
+// none of the files we write there. No such name is ever sent, so only the link can tell.
+function openedByPerson(root) {
+  const under = (rel) => fs.readdirSync(path.join(root, rel)).map((name) => `${rel}/${name}`);
+  try {
+    const names = under(OBSIDIAN).flatMap((rel) => (rel === `${OBSIDIAN}/snippets` ? under(rel) : [rel]));
+    return names.some((rel) => !P.WRITE_FILES.includes(rel) && !P.SPARE.test(path.basename(rel)));
+  } catch {
+    // no such folder; one that cannot be read is met when the pages are written
+    return false;
+  }
+}
+
+// The server's answer without the settings it adds to a folder that is a person's own, which gets
+// none of ours (engine/render/obsidian.js holds the same of the files it is sent): neither written
+// nor said.
+function sparingTheirs({ prefix, root }, made) {
+  const { content, structuredContent } = made.answer || {};
+  const { obsidian_settings_written: added, ...said } = structuredContent || {};
+  // an answer out of shape is refused where it is written
+  if (![added, content, made.files, made.folders].every(Array.isArray) || !openedByPerson(root)) return made;
+  const ours = [...added, `${OBSIDIAN}/snippets`].map((rel) => prefix + rel);
+  return {
+    ...made,
+    files: made.files.filter((file) => !ours.includes(file && file.path)),
+    folders: made.folders.filter((rel) => !ours.includes(rel)),
+    answer: { ...made.answer, content: [{ type: "text", text: JSON.stringify(said) }, ...content.slice(1)], structuredContent: said },
+  };
+}
+
 // The pages made, written where the call's places are; the engine's own answer back, with one line
 // on what was written. The line rides in the structured part too, as `link_message` beside the
 // engine's own keys, when that part is an object: a client that reads only the structured part
@@ -342,7 +375,9 @@ function written(places, sent, made, skipped = 0) {
 // that read, as a read since, at another base, may hold it already ({ readAgain }, nothing sent).
 // A network failure carries the base the call went over.
 async function makeOne(root, tool, args, d, { over } = {}) {
-  const { files, skipped, contract, places, named } = workingSet(root, tool, args);
+  const { files, skipped, contract, places, named, left = [] } = workingSet(root, tool, args);
+  // our server then names each lead's company in words, and makes no page of one the desk may have
+  const told = left.includes("firms") ? { ...args, firms_left_out: true } : args;
   let before = null;
   try {
     before = contract === 2 ? base.held(root, d.home) : null;
@@ -357,13 +392,13 @@ async function makeOne(root, tool, args, d, { over } = {}) {
   if (over !== undefined && over !== readBase) return { readAgain: true };
   let made;
   try {
-    made = await deskMake(tool, args, files, contract, d, readBase, named ?? null);
+    made = await deskMake(tool, told, files, contract, d, readBase, named ?? null);
   } catch (err) {
     if (err instanceof LinkError && err.network) err.readBase = readBase;
     throw err;
   }
   if (made.state !== "proceed") return { made, result: notMade(made), applied: false };
-  const { result, done } = written(places, files, made, skipped);
+  const { result, done } = written(places, files, sparingTheirs(places[0], made), skipped);
   if (done !== null && contract === 1 && made.removed.length) require("./save.js").noteRemoved(root, made.removed, d);
   if (done !== null && contract === 2 && made.kept) {
     // the pages are written and the answer stands, whatever holding its base meets
