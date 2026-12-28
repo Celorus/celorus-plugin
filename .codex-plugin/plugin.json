@@ -1,7 +1,7 @@
 {
   "name": "celorus",
-  "version": "0.23.86",
-  "description": "Celorus makes Milan, the agentic workspace for GTM teams. Agents research, prepare and follow up inside the AI you already use, and every fact carries its source.",
+  "version": "0.23.88",
+  "description": "Milan is the agentic workspace custom-built for sales professionals, working to the same target as you. She finds the right people, runs your outreach and fixes the leaks in your funnel, while you approve every message and run every meeting.",
   "author": {
     "name": "Celorus",
     "email": "tech@celorus.com"
@@ -46,8 +46,8 @@
   },
   "interface": {
     "displayName": "Milan by Celorus",
-    "shortDescription": "Celorus makes Milan, the agentic workspace for GTM teams. Agents research, prepare and follow up inside the AI you already use, and every fact carries its source.",
-    "longDescription": "Celorus makes Milan, the agentic workspace for GTM teams. Agents research, prepare and follow up inside the AI you already use, and every fact carries its source.",
+    "shortDescription": "Same sales target as you",
+    "longDescription": "Milan is the agentic workspace custom-built for sales professionals, working to the same monthly target as you. Powered by Celorus's proprietary data and lead generation models, she finds the people who best fit your ideal client at the right time, runs your outreach and follow-ups, and gives you a daily game plan. Wherever your funnel leaks, from prospecting to the meeting, she learns why and fixes it with you. You approve every message and run every meeting. Milan takes care of the rest.\n\nOur data covers India today, and more countries are being added.",
     "developerName": "Celorus",
     "category": "Productivity",
     "brandColor": "#155A6B",

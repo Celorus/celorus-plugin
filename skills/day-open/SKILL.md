@@ -2,9 +2,9 @@
 name: day-open
 description: >-
   Open the sales day from the desk workspace: what moved overnight, what is due today,
-  what is on the clock. Use when someone says "open my day", "what changed", "did anyone
-  reply", "what's due today", "show my brief for tomorrow", or at the start of the working
-  day; the Celorus session bootstrap points here. Reads the desk's queues and, where the
+  what is on the clock. Use when someone says "open my day", "my game plan", "what changed",
+  "did anyone reply", "what's due today", "show my brief for tomorrow", or at the start of the
+  working day; the Celorus session bootstrap points here. Reads the desk's queues and, where the
   harness has them, the mailbox, calendar and CRM for replies and meetings; writes today's
   board. Free; each change it makes to the desk asks for a free Celorus sign-in before it is made.
 ---

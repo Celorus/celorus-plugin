@@ -328,7 +328,7 @@ VOICE="When the person calls Milan, or asks about Celorus, leads, the desk or se
 # the app shows; additionalContext reaches only the model). hooks.json runs the hook with the word
 # startup on a start and with none on a clear or a compact, so only a start says it.
 SHOWN_LINE=""
-[ "${1:-}" = "startup" ] && SHOWN_LINE="${NAME} runs your sales day: who to call first, why now, and what to say. Say '${NAME}, open my day' to start, or '${NAME}, what can you do?' first."
+[ "${1:-}" = "startup" ] && SHOWN_LINE="${NAME} is the agentic workspace custom-built for sales professionals, working to the same target as you. Say '${NAME}, open my day' to start, or '${NAME}, what can you do?' first."
 
 # Whether the link keeps a sign-in on this machine: ~/.celorus/link/token.json is there as a plain
 # file, with no link on the way. The file is never opened; a sign-in that has ended still counts,

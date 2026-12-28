@@ -7,7 +7,7 @@ const HEADING = "Georgia, 'Times New Roman', serif";
 const BODY = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 // DESK-384: what Milan does, above the next step; the Next line below is the one place that gives the step.
-const WHAT_MILAN_DOES = "Milan runs your sales day: who to call first, why now, and what to say.";
+const WHAT_MILAN_DOES = "Milan is the agentic workspace custom-built for sales professionals, working to the same target as you.";
 const NEXT = [
   "Your chat can now use your Celorus desk.",
   WHAT_MILAN_DOES,

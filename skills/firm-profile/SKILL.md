@@ -2,7 +2,7 @@
 name: firm-profile
 description: >-
   Draft a firm's buyer profile with Celorus, through its profile tools: our
-  draft of the firm's personas, a preview of the people in our data who
+  draft of the firm's personas, a count of the people in our data who
   would match each persona, the firm's own edits, the clients it has already
   won, and the head's step that makes the profile the firm's own. Use when
   someone asks to draft or build their firm's profile, their ideal client
@@ -53,9 +53,9 @@ forbid, the rules win.
 
 - The draft is ours, not the firm's. Say the `heading` that `icp_start` returns above the
   personas, and call the profile the firm's own only after `icp_make_yours` answers `ratified`.
-- The people a preview shows are people in our data who would match. They are never the
-  firm's leads and never its clients. Show them under the `samples_heading` the tool returns,
-  and show only the people it returns: the tool caps them, and you never add anyone.
+- A preview gives counts of the people in our data who would match, never names. They are
+  never the firm's leads and never its clients. If the firm asks who they are, say that the
+  preview only counts.
 - For each persona, say only what the tool's own fields hold, as given, and nothing made from
   them. A `count` of null never means nobody: say its `count_words`.
 - The preview is not a list of leads, and nothing goes into the desk's queue.
@@ -73,6 +73,13 @@ forbid, the rules win.
 - A tool that refuses answers with a `reason` and a `message`. Say the `message` as given.
   Correct the call only when the reason is `bad_argument`. Never work around a refusal, never
   invent a value, and never write the change some other way.
+- When `icp_profile` gives `change_at`, the firm filled in Setup in Celorus, and its profile is
+  changed there alone. When the head asks for a change, give the link and offer no edit here.
+  Setup takes other wealth bands, states, job titles, client industries and, on a plan, more or
+  fewer leads a day. It does not change the firm's own industry or who the desk is for, and has
+  no place for a country or for another profile beside this: when the head asks for such a
+  change, say so. A change agreed on a comment is made there too: when the head says it is done,
+  answer the comment with a note.
 - When a write answers `unconfirmed`, do not try again on your own: say the `message`, and ask
   the person before trying again.
 
@@ -101,7 +108,7 @@ head asks for a new draft.
 - `drafted`: say the `heading`, the `website` line, the personas with their lines under the
   `groups` headings, the `pack_words_missing` line when the tool gives it, and the `erase` line.
   Then say the `choices` line, and keep the `version_id`. Then offer the next step in this
-  line: "Milan can preview the people in our data who would match these personas, if you want
+  line: "Milan can count the people in our data who would match these personas, if you want
   that next."
 - `no_draft`: say the `ask` question. When the `reason` is `no_country`, the answer carries
   `countries`, the codes the draft takes: check the head's country against them, and call again
@@ -113,19 +120,14 @@ head asks for a new draft.
 
 ### Preview who would match: `icp_preview`
 
-Pass the personas from the draft, or as the firm has edited them. Pass `names` false when the
-firm wants no names.
+Pass the personas from the draft, or as the firm has edited them.
 
 For each persona, say its `count_words` or its `count`, and, when the tool gives them, its
 `split_words` with its `split`, and its `not_counted_words` with its `not_counted` list. Then
-say the people under the `samples_heading`, each as the tool gives it. Then say the
-`count_covers` line, the `web` line and each of the `notes` as given.
+say the `count_covers` line, the `web` line and each of the `notes` as given.
 
-Then ask the firm which of these people it would call this week, and why not the others. Their
-reasons are what the edits below are for.
-
-When the firm says a person shown is already its client, call `icp_add_client` with that
-person's `handle` as `sample` and the name as the firm gives it as `name`. Never pass an id.
+Then ask the firm whether these counts look right, and which persona should be narrower or
+wider. Their reasons are what the edits below are for.
 
 ### Edit the draft and name the clients already won: `icp_save` and `icp_add_client`
 

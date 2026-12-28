@@ -1,7 +1,7 @@
 {
   "name": "celorus",
-  "version": "0.23.86",
-  "description": "Celorus makes Milan, the agentic workspace for GTM teams. Agents research, prepare and follow up inside the AI you already use, and every fact carries its source.",
+  "version": "0.23.88",
+  "description": "Milan is the agentic workspace custom-built for sales professionals, working to the same target as you. She finds the right people, runs your outreach and fixes the leaks in your funnel, while you approve every message and run every meeting.",
   "author": {
     "name": "Celorus",
     "email": "tech@celorus.com"

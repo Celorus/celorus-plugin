@@ -73,9 +73,8 @@ Everything above holds. Public surfaces add one rule and one vocabulary.
 vendor names, registry acronyms, and pipeline vocabulary stay behind the wall.
 Public words: "the record", "cited to the source".
 
-**The one factual exception:** listing pages (Crunchbase, Tracxn, Glassdoor) may
-carry exactly one category line: "Connected intelligence on the Indian business
-ecosystem: companies, the people behind them, and how they connect." Nowhere else.
+**Listing pages** (Crunchbase, Tracxn, Glassdoor) carry the same words for Milan as
+every other public page.
 
 **Sample copy is product-true.** A number in a template is a guarantee, not a
 metric ("0 guesses per answer"). If a claim is not product-true, it does not
@@ -83,7 +82,5 @@ ship, even as placeholder text.
 
 ## The signatures (keep these)
 
-- Product tagline register: *"We don't sell software. We deliver AI-native
-  outcomes."* Plain claim, no adornment.
 - One petrol word, not italics, when a headline needs emphasis.
 - Provenance line under a generated artifact: quiet, mono, factual.

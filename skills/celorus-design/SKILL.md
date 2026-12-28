@@ -234,15 +234,17 @@ serif statement with ONE accented phrase → mono provenance foot; the rings
 (`assets/rings-daylight.svg` / `assets/rings-signal.svg`) are the only graphic
 device; no photography. Public voice: name the outcome and the record, never the
 machinery (form codes, vendor names, and pipeline vocabulary stay behind the wall);
-the one factual line, listing pages only: "Decision-ready financials and ownership
-on Indian private companies." In the live system start from `marketing/public/`
-templates and export via `node marketing/public/export-public.mjs`; from the
+listing pages carry the same words for Milan as every other public page. In the live
+system start from `marketing/public/` templates and export via
+`node marketing/public/export-public.mjs`; from the
 snapshot, bind `assets/public-block.css` vars and follow this section. The shipped
 website is the SOURCE of this register system and does not change.
 
 ## Snapshot provenance & regeneration
 
-The bundled snapshot was cut from `Celorus/design-system` on **05 Oct 2026** (skill v1.9:
+The bundled snapshot was cut from `Celorus/design-system` on **26 Dec 2026** (skill v1.10:
+the voice page and the public register drop the old listing line, and the voice page the
+tagline retired in October; v1.9:
 the front matter description names the D42 palette, cream canvas, petrol primary, orange
 secondary and deep teal, in place of the retired bone and charcoal; v1.8:
 COMPOSITION rules 6 to 13 and the self-check short forms below, D43; v1.7 bundled

@@ -1,11 +1,14 @@
 # Celorus plugin
 
-Milan, by Celorus, in the AI tool you already use. Milan finds your next clients, tells you
-when to call and why, plans your day, and gets you ready for every meeting. Agents prepare;
-nothing goes out without you.
+Milan is the agentic workspace custom-built for sales professionals, working to the same
+monthly target as you. Powered by Celorus's proprietary data and lead generation models,
+she finds the people who best fit your ideal client at the right time, runs your outreach
+and follow-ups, and gives you a daily game plan. Wherever your funnel leaks, from
+prospecting to the meeting, she learns why and fixes it with you. You approve every
+message and run every meeting. Milan takes care of the rest.
 
 For sales teams on wealth management, institutional sales, investment banking, cloud service
-provider and GTM tech desks. India today, with more countries being added.
+provider and GTM tech desks.
 
 See [celorus.com](https://celorus.com/?utm_source=github&utm_medium=plugin-readme&utm_campaign=plugin-page).
 
@@ -19,7 +22,9 @@ See [celorus.com](https://celorus.com/?utm_source=github&utm_medium=plugin-readm
 - "What can Celorus do?": when you are not sure where to start.
 
 Every fact carries its source. Where the source is silent, Milan says "not available" and
-never guesses.
+never guesses. Nothing goes out without you.
+
+Our data covers India today, and more countries are being added.
 
 <!-- entitled-accounts:begin -->
 ### Entitled accounts

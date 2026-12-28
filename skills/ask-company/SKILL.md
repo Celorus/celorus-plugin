@@ -250,15 +250,10 @@ The API is **read-only** — nothing you do can change the data.
    `data.subdomains[]` to see which areas have data and pick the `fy` (default
    latest unless the user named one). `fallback` → known company, no data.
 
-   **Narrow the fetch for a pointed question — `select_relevant_sections(subject_id,
-   query_text)`.** Pass the user's question verbatim. It returns, server-side and
-   deterministically, the `subdomain_id`s relevant to the question (in
-   `data.sections[]`) — sparing you the eyeball over every `subdomains[]` description
-   and keeping the next fetch small. `proceed` with a **non-empty** `sections` → fetch
-   only those `subdomain_id`s in step 3. `proceed` with an **empty** `sections`, OR
-   `stop` (the selector is unavailable — this is **not** a miss on the record) → you **must**
-   fall back to the full `list_available_subdomains` set; never let the narrowing step
-   thin the answer. Selection never decides what *exists* — only where to look first.
+   **Narrow the fetch for a pointed question.** Read the descriptions in `subdomains[]`
+   and fetch in step 3 only the `subdomain_id`s that can answer it. In doubt about an area,
+   fetch it too: never let the narrowing step thin the answer. It never decides what
+   *exists*, only where to look first.
 
    **The envelope may carry a `diagnostics[]` list — surface it.**
 Each entry is one plain sentence in `message`, and nothing else: no code, no reason, no
@@ -267,9 +262,8 @@ or stored sections held back under an area label no longer in use); another says
 was folded, cut or left out of what did serve. Read every entry the same way: **carry its
 substance to the user beside the answer** — it is the honest statement for the part of the
 question nothing served answers, and without it that part comes back as silence (see
-*Naming gaps honestly* for the rendered form). An entry never thins the fetch: fetch
-`sections` exactly as above, and an empty `sections` still falls back to the full
-`list_available_subdomains` set.
+*Naming gaps honestly* for the rendered form). An entry never thins the
+fetch.
 3. **Fetch — signals-first for a figure question.** For a figure / filed-fact
    question, call `get_subdomain_data(subject_id, subdomain_ids=[…], fy=…,
    streams=["signals"])`. The signals stream carries each figure (names live in the top-level `fact_key_labels` map)
@@ -344,8 +338,7 @@ figure. The signals to read off the live response:
 - a stream comes back empty → that kind of answer isn't available yet.
 - the subject resolves to `stop` → say "I did not find a company by that name."; never
   synthesize one.
-- the envelope carries a `diagnostics[]` entry, from the narrowing step or from the
-  fetch → that part of the question is
+- the envelope carries a `diagnostics[]` entry → that part of the question is
   answered by a **statement**, not by silence. Render it as below.
 
 Don't enumerate known gaps from memory — read what's missing from the response, and

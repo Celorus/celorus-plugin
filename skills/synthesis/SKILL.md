@@ -231,14 +231,10 @@ was filed in another area and reached this one through its anchor, so it is rele
 here but not native: say so in one clause when you quote them. It describes that area's
 figures only, not any narrative it also serves.
 
-**Narrow a pointed sub-question — `select_relevant_sections(subject_id, query_text)`.**
-For a sub-question that targets one area rather than a broad sweep, pass its text
-verbatim to get the relevant `subdomain_id`s server-side and deterministically (in
-`data.sections[]`), then fetch only those — instead of requesting every subdomain.
-`proceed` with a **non-empty** `sections` → fetch only those. `proceed` with an
-**empty** `sections`, OR `stop` (the selector is unavailable — **not** a miss on the record)
-→ you **must** fall back to the full `list_available_subdomains` set; never let narrowing
-thin the answer. Selection never decides what *exists*, only where to look first.
+**Narrow a pointed sub-question.** For a sub-question that targets one area rather than a
+broad sweep, read the descriptions in `list_available_subdomains` and fetch only the
+`subdomain_id`s that can answer it. In doubt about an area, fetch it too: never let narrowing
+thin the answer. It never decides what *exists*, only where to look first.
 
 **The envelope may carry a `diagnostics[]` list — surface it.**
 Each entry is one plain sentence in `message`, and nothing else: no code, no reason, no
@@ -247,9 +243,8 @@ or stored sections held back under an area label no longer in use); another says
 was folded, cut or left out of what did serve. Read every entry the same way: **carry its
 substance to the user beside the answer** — it is the honest statement for the part of the
 question nothing served answers, and without it that part comes back as silence (see
-*The self-audit* for the rendered form). An entry never thins the fetch: fetch
-`sections` exactly as above, and an empty `sections` still falls back to the full
-`list_available_subdomains` set.
+*The self-audit* for the rendered form). An entry never thins the
+fetch.
 
 **Cross-company screening is not available yet.** You can compare named
 companies you resolve one-by-one (each via `resolve_subject` →
@@ -358,8 +353,8 @@ Lay the answer out as its underlying **claims** and confirm each:
 - **Every sub-request the data can't answer is named and refused** — a `stop`
   company, a `fallback` figure, an unavailable peer screen. Do not silently
   drop it.
-- **Every `diagnostics[]` entry is a statement the reader gets**, from the narrowing
-  step or from the fetch. That part of the sub-question is answered by a statement, not by silence.
+- **Every `diagnostics[]` entry is a statement the reader gets.** That part of the
+  sub-question is answered by a statement, not by silence.
 
 **Rendering a `diagnostics[]` statement.** Each entry's `message` is written for the
 reader. Carry it beside the answer as written, or in your own plain words where it must
