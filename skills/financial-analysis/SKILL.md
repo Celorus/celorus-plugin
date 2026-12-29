@@ -163,7 +163,8 @@ change) carries `{ event_type, event_date, parties, terms, confidence,
 warnings[], warning_messages[], provenance }`. A **relationship** (a connection
 to another party — a holding, a directorship) carries
 `{ counterparty_subject_id, counterparty_canonical_name, rel_type, role_detail,
-valid_from, valid_to, raw_context, provenance }`. `counterparty_canonical_name`
+valid_from, valid_to, not_on_list_read_on, raw_context, provenance }`.
+`not_on_list_read_on` is the day of a newer official list that no longer names the person in this role; say "not on the list of <day>", never that they left. `counterparty_canonical_name`
 is `null` when the counterparty has no name on record (rare) — render it as
 "name not given", never as a blank or a guess; on a charge row whose counterparty is the LENDER (`rel_type`
 `CHARGE_HELD_BY`) and whose lender is disclosed, name it by `charge.holder_name`
