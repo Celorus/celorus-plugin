@@ -21,7 +21,7 @@ Call `desk_pull` on `celorus-data` with `view` `leads` (load it first when it is
 only). Take the leads of the newest day in the answer (`placed_on`), in the order they came. For
 each: the name, the company, what happened and when, and its `why_now` as the reason to call. Where
 the answer gives no reason, say that none is known yet, and guess nothing. For the older leads, say
-only that they are on the Prospect page, with its link. Where a lead has replied and waits for an
+only that they are in the full list, with its link. Where a lead has replied and waits for an
 answer, a draft waits for the person's yes, or the day of a reminder has come, the answer says so:
 say that before the rest, whatever day the lead came. Give no lead a number, a rank or a reason of
 your own.

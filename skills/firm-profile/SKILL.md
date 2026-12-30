@@ -75,8 +75,9 @@ forbid, the rules win.
   invent a value, and never write the change some other way.
 - When `icp_profile` gives `change_at`, the firm filled in Setup in Celorus, and its profile is
   changed there alone. When the head asks for a change, give the link and offer no edit here.
-  Setup takes other wealth bands, states, job titles, client industries and, on a plan, more or
-  fewer leads a day. It does not change the firm's own industry or who the desk is for, and has
+  Setup takes other wealth bands, states, job titles and client industries. On a plan, for more
+  or fewer leads a day, change the clients a month on Aim. `icp_set_numbers` gives the link.
+  Setup does not change the firm's own industry or who the desk is for, and has
   no place for a country or for another profile beside this: when the head asks for such a
   change, say so. A change agreed on a comment is made there too: when the head says it is done,
   answer the comment with a note.
