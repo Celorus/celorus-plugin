@@ -250,7 +250,8 @@ fetch.
 **Cross-company screening is not available yet.** You can compare named
 companies you resolve one-by-one (each via `resolve_subject` →
 `get_subdomain_data`) and cite both, including each one's own
-`relationships[]` (its holdings, directorships) where present; you **cannot**
+`relationships[]` (its holdings) where present. Directors come from `get_people`
+and their other companies from `get_person_profile`. You **cannot**
 rank a company against a peer set the store can't enumerate, or traverse a
 multi-company relationship graph. A peer/sector ranking or a "companies
 that…" screen is **honestly refused**, not improvised — say so plainly and

@@ -112,7 +112,8 @@ the finished answer.
 The `celorus-data` server exposes the subdomain surface. Call exactly three, in order:
 `resolve_subject` → `list_available_subdomains` → `get_subdomain_data` — unless
 the resolve envelope offers the compiled-knowledge path (step 1), in which case
-`resolve_subject` → `get_knowledge_units` is the whole trip.
+`resolve_subject` → `get_knowledge_units` is the whole trip, or the question is who sits
+on a board, in which case it is `resolve_subject` → `get_people` → `get_person_profile`.
 
 - `resolve_subject`'s `data` is a **dict** (`subject_id`, `canonical_name`, plus
   `candidates[]` on `clarify`). `canonical_name` — on a proceed and on every
@@ -292,9 +293,10 @@ fetch.
 | Which years / what was filed / which form / is it covered | `list_available_subdomains.data.filings[]` (+ `subdomains[].available_years`). `subdomains[]` lists every askable id, each with its own `served_from`; a registry-only company lists master-data-served ids only and its `data.filings[]` is empty; then say what the answer rests on, as financial-analysis does: "This answer is from our data on the company itself: its name, status and registered details." Never say it has no documents, and never that it is not covered |
 | A notable event (an allotment, an officer change) | the subdomain's `events[]` (fetch `streams=["events"]`): a plain-language answer, cited; if empty, say our data shows no event of that kind for this company |
 | Something reported in the news | the same `events[]` (fetch `streams=["events"]`), the rows carrying `status` — always labelled as reported, never as fact; give the `corroboration_count` and cite `sources` |
-| A connection to another party (a holding, a directorship) | the subdomain's `relationships[]` (fetch `streams=["relationships"]`): a plain-language answer, cited; if empty, say our data shows no such connection |
+| A company's directors, a director's other companies, or which companies share directors with this one | `get_people(subject_id)` gives the company's directors and key managers: go by each one's role. `get_person_profile` with a director's `subject_id` gives the companies they are or were a director of. For shared directors, read each director's profile. Never answer this from `relationships[]`. A plain-language answer, each seat cited from its own `evidence`, and a seat with no document as "from our data, captured <date>"; if empty, say our data shows none |
+| Another connection to a party (a holding) | the subdomain's `relationships[]` (fetch `streams=["relationships"]`): a plain-language answer, cited; if empty, say our data shows no such connection |
 | A secured loan / charge / who has lent to this company | the lender & charge-holder subdomain's `relationships[]` (fetch `streams=["relationships"]`; its id comes back in `list_available_subdomains.data.master_data.charges.subdomains`) — one row per charge, NOT `events[]`. Each row carries a `charge` block (amount, status, the three lifecycle dates). **Never total the amounts** — a charge amount is the secured limit the charge is registered against, not drawn debt. Where `lender_disclosed` is false, say "lender not disclosed", never "Others" |
-| A cross-company screen ("companies that…") or a full relationship graph | not available — refuse plainly, don't improvise from a single subject's `relationships[]` |
+| Any other cross-company screen ("companies that…") or a full relationship graph | not available — refuse plainly, don't improvise from a single subject's `relationships[]` |
 
 If the question names a specific year, pass it as `fy`; otherwise default to the
 latest available (read `list_available_subdomains` to choose).
